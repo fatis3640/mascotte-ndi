@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nour — atelier de test</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath fill='%23ff9f43' d='M60 4C68 13 72 21 66 29C63 32 57 32 54 29C48 21 52 13 60 4Z'/%3E%3Cpath fill='%23ffe9a6' stroke='%23b7791f' stroke-width='3' d='M60 30C80 44 102 64 102 90C102 115 83 132 60 132C37 132 18 115 18 90C18 64 40 44 60 30Z'/%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f7fb; --fg: #1e1b2e; --muted: #555268; --card: #fff; --line: #d9dbe7; --accent: #4338ca; --on-accent: #fff; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #12111a; --fg: #ecebf5; --muted: #b4b1c8; --card: #1c1b27; --line: #34324a; --accent: #a5b4fc; --on-accent: #1e1b2e; } }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 180px; }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    p { margin: 0 0 16px; color: var(--muted); }
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    button, select, input[type=text] { font: inherit; color: inherit; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: transparent; padding: 0 14px; }
+    input[type=text] { flex: 1 1 220px; background: var(--bg); }
+    button { cursor: pointer; }
+    button[aria-pressed="true"], button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+    .stage { display: grid; place-items: center; min-height: 420px; padding-top: 120px; }
+    #log { font: 13px/1.5 ui-monospace, Consolas, monospace; max-height: 260px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+    #log li { border-bottom: 1px dashed var(--line); padding: 2px 0; }
+    #log .blocked { color: #b45309; }
+    @media (prefers-color-scheme: dark) { #log .blocked { color: #fbbf24; } }
+    .field { display: grid; gap: 4px; margin-bottom: 12px; }
+    .field label { min-height: 0; font-weight: 600; }
+    .field input { font: inherit; color: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 0 12px; }
+    small { color: var(--muted); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+    button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+    .fake { display: inline-block; padding: 10px 14px; border: 2px dashed var(--line); border-radius: 12px; user-select: none; }
+    .rules { list-style: none; padding: 0; margin: 0; }
+    .rules li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); font: 14px ui-monospace, Consolas, monospace; }
+    .rules button { min-height: 36px; font-size: 13px; }
+    #stateView { font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Nour — atelier de test</h1>
+    <p>Étapes 2 à 4 : bulle, <code>say()</code>, gouverneur anti-spam, préférences, langues, détecteurs, règles, réglages, déplacement, visite guidée.
+      Ajoutez <code>?inline</code> à l'adresse pour l'aperçu grand format.</p>
+
+    <div class="stage" id="stage" hidden><div id="mount"></div></div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="h-say">
+        <h2 id="h-say">Faire parler Nour</h2>
+        <div class="row">
+          <label for="msg">Message</label>
+          <input type="text" id="msg" value="Votre adresse e-mail semble incomplète : il manque le « @ ».">
+        </div>
+        <div class="row">
+          <label>Humeur
+            <select id="msgMood">
+              <option value="">auto (parle)</option>
+              <option value="happy">happy</option>
+              <option value="worried">worried</option>
+              <option value="think">think</option>
+            </select>
+          </label>
+          <label>Priorité
+            <select id="msgPriority">
+              <option value="normal">normal</option>
+              <option value="high">high</option>
+              <option value="low">low</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="msgActions"> avec boutons</label>
+          <label><input type="checkbox" id="msgForce"> forcer (ignore le gouverneur)</label>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" id="sayBtn">Mascotte.say()</button>
+          <button type="button" id="sayMulti">Message trilingue</button>
+          <button type="button" id="sayBurst">Spam ×5</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-ctl">
+        <h2 id="h-ctl">Contrôle</h2>
+        <div class="row" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr">Français</button>
+          <button type="button" data-lang="en">English</button>
+          <button type="button" data-lang="ar" lang="ar">العربية</button>
+        </div>
+        <div class="row" role="group" aria-label="Niveau d'aide">
+          <button type="button" data-level="many">Beaucoup</button>
+          <button type="button" data-level="few">Peu</button>
+          <button type="button" data-level="demand">Sur demande</button>
+        </div>
+        <div class="row">
+          <button type="button" id="sleepBtn">Dormir</button>
+          <button type="button" id="wakeBtn">Réveiller</button>
+          <label>Anti-spam
+            <select id="cooldown">
+              <option value="60000">60 s</option>
+              <option value="10000">10 s (test)</option>
+              <option value="0">désactivé</option>
+            </select>
+          </label>
+          <label>Thème
+            <select id="theme">
+              <option value="auto">auto</option>
+              <option value="light">clair</option>
+              <option value="dark">sombre</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button type="button" id="resetBtn">Effacer les préférences</button>
+          <button type="button" id="settingsBtn">Mascotte.settings()</button>
+          <button type="button" id="tourBtn">Mascotte.tour()</button>
+        </div>
+        <pre id="stateView" aria-label="État actuel"></pre>
+      </section>
+
+      <section class="card" aria-labelledby="h-moods">
+        <h2 id="h-moods">Humeurs</h2>
+        <div class="row" id="moods"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-form" data-mascotte-tip="Ce formulaire sert de terrain d’essai : faites des erreurs exprès !" data-mascotte-tip-en="This form is a test ground: make mistakes on purpose!" data-mascotte-tip-ar="هذا النموذج مخصص للتجربة: ارتكب الأخطاء عمدًا!" id="sec-form">
+        <h2 id="h-form">Formulaire de test (étape 3)</h2>
+        <form id="testForm" novalidate>
+          <div class="field">
+            <label for="f-name">Nom complet *</label>
+            <input type="text" id="f-name" name="name" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="f-email">Adresse e-mail *</label>
+            <input type="email" id="f-email" name="email" required autocomplete="email" placeholder="nom@exemple.fr">
+          </div>
+          <div class="field">
+            <label for="f-pass">Mot de passe *</label>
+            <input type="password" id="f-pass" name="password" required minlength="8" autocomplete="new-password" aria-describedby="f-pass-hint">
+            <small id="f-pass-hint">8 caractères minimum, dont un chiffre.</small>
+          </div>
+          <div class="field">
+            <label for="f-zip">Code postal</label>
+            <input type="text" id="f-zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" title="5 chiffres, par exemple 62000." autocomplete="postal-code">
+          </div>
+          <div class="row">
+            <button type="submit" class="primary">Envoyer</button>
+            <span id="formResult" role="status"></span>
+          </div>
+        </form>
+        <hr>
+        <form id="newsForm" novalidate>
+          <label><input type="checkbox" id="f-consent" required> J’accepte de recevoir la lettre</label>
+          <div class="row">
+            <button type="button" id="newsBtn" aria-disabled="true">S’abonner (inactif tant que non coché)</button>
+          </div>
+        </form>
+        <div class="row">
+          <span class="fake" id="fakeLogo">Logo non cliquable (cliquez-le 4 fois vite)</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-rules" data-mascotte-tip="Ici, vous voyez ce que j’ai appris : les règles que vous avez fait taire." data-mascotte-tip-en="Here you can see what I learned: the rules you silenced." data-mascotte-tip-ar="هنا ترى ما تعلمته: القواعد التي طلبت مني إسكاتها." id="sec-rules">
+        <h2 id="h-rules">Règles</h2>
+        <div class="row">
+          <label>Hésitation après
+            <select id="idle">
+              <option value="8000">8 s (test)</option>
+              <option value="20000">20 s</option>
+            </select>
+          </label>
+          <button type="button" id="successBtn">Signal « success »</button>
+        </div>
+        <ul id="rules" class="rules"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="h-log">
+        <h2 id="h-log">Journal des événements</h2>
+        <ol id="log"></ol>
+      </section>
+    </div>
+  </main>
+
+  <script src="mascotte/mascotte.js" data-auto="false"></script>
+  <script>
+    (function () {
+      var M = window.Mascotte;
+      var $ = function (id) { return document.getElementById(id); };
+      var inline = /[?&]inline/.test(location.search);
+
+      if (inline) $('stage').hidden = false;
+      M.init({
+        mount: inline ? '#mount' : null,
+        size: inline ? '200px' : null,
+        idleDelay: 8000,
+        debug: true,
+        tour: [
+          { target: '#h-say', text: { fr: 'Ici, vous pouvez me faire parler avec Mascotte.say().', en: 'Here you can make me talk with Mascotte.say().', ar: 'هنا يمكنك أن تجعلني أتكلم عبر ‎Mascotte.say()‎.' } },
+          { target: '#h-ctl', text: { fr: 'Là, vous gardez le contrôle : langue, quantité d’aide, sommeil.', en: 'There, you stay in control: language, amount of help, sleep.', ar: 'وهنا تبقى أنت المتحكم: اللغة، ومقدار المساعدة، والنوم.' } },
+          { target: '#testForm', text: { fr: 'Et ce formulaire sert à tester mes détecteurs. Faites des erreurs !', en: 'And this form tests my detectors. Make mistakes!', ar: 'وهذا النموذج لاختبار قدرتي على الملاحظة. ارتكب بعض الأخطاء!' } },
+          { target: null, text: { fr: 'C’est tout ! Cliquez sur moi ou faites Alt+N quand vous voulez.', en: 'That’s all! Click me or press Alt+N whenever you like.', ar: 'هذا كل شيء! انقر عليّ أو اضغط Alt+N متى شئت.' }, mood: 'happy' }
+        ]
+      });
+
+      /* --- Journal --- */
+      function logLine(text, cls) {
+        var li = document.createElement('li');
+        li.textContent = new Date().toLocaleTimeString() + '  ' + text;
+        if (cls) li.className = cls;
+        $('log').prepend(li);
+      }
+      ['show', 'hide', 'dismiss', 'action', 'help', 'sleep', 'wake', 'level', 'lang', 'theme', 'mood'].forEach(function (ev) {
+        M.on(ev, function (d) { logLine(ev + ' ' + (d === undefined ? '' : JSON.stringify(d))); });
+      });
+      M.on('blocked', function (d) {
+        var why = { cooldown: 'anti-spam, encore ' + Math.ceil((d.wait || 0) / 1000) + ' s', level: 'niveau d’aide', asleep: 'elle dort', busy: 'déjà en train de parler' }[d.reason] || d.reason;
+        logLine('bloqué — ' + why, 'blocked');
+      });
+
+      /* --- Parler --- */
+      function buildOptions() {
+        var o = { priority: $('msgPriority').value, force: $('msgForce').checked };
+        if ($('msgMood').value) o.mood = $('msgMood').value;
+        if ($('msgActions').checked) {
+          o.actions = [
+            { label: 'Corriger', primary: true, onClick: function () { logLine('→ action « Corriger »'); } },
+            { label: 'Plus tard' }
+          ];
+        }
+        return o;
+      }
+      $('sayBtn').addEventListener('click', function () { M.say($('msg').value, buildOptions()); });
+      $('sayMulti').addEventListener('click', function () {
+        M.say({ fr: 'Bonjour ! Ce message existe en trois langues.', en: 'Hello! This message exists in three languages.', ar: 'مرحبًا! هذه الرسالة متوفرة بثلاث لغات.' }, buildOptions());
+      });
+      $('sayBurst').addEventListener('click', function () {
+        for (var i = 1; i <= 5; i++) M.say('Message n° ' + i, buildOptions());
+      });
+
+      /* --- Contrôle --- */
+      document.querySelectorAll('[data-lang]').forEach(function (b) {
+        b.addEventListener('click', function () { M.setLang(b.dataset.lang); render(); });
+      });
+      document.querySelectorAll('[data-level]').forEach(function (b) {
+        b.addEventListener('click', function () { M.setLevel(b.dataset.level); render(); });
+      });
+      $('sleepBtn').addEventListener('click', function () { M.sleep(); render(); });
+      $('wakeBtn').addEventListener('click', function () { M.wake(); render(); });
+      $('cooldown').addEventListener('change', function (e) { M.configure({ cooldown: +e.target.value }); render(); });
+      $('theme').addEventListener('change', function (e) { M.setTheme(e.target.value); render(); });
+      $('resetBtn').addEventListener('click', function () { M.resetPrefs(); render(); logLine('préférences effacées (rechargez pour revoir l’accueil)'); });
+      $('settingsBtn').addEventListener('click', function () { M.settings(); });
+      $('tourBtn').addEventListener('click', function () { M.tour(); });
+      ['position', 'motion', 'tour-start', 'tour-step', 'tour-end', 'settings', 'reset'].forEach(function (ev) {
+        M.on(ev, function (d) { logLine(ev + ' ' + (d === undefined ? '' : JSON.stringify(d))); render(); });
+      });
+
+      /* --- Humeurs --- */
+      M.moods.forEach(function (m) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = m;
+        b.addEventListener('click', function () { M.setMood(m); });
+        $('moods').appendChild(b);
+      });
+
+      /* --- Étape 3 : formulaires, signaux, règles --- */
+      M.on('signal', function (d) { logLine('signal ' + d.name + (d.ctx && d.ctx.kind ? ' (' + d.ctx.kind + ')' : ''), 'signal'); });
+      M.on('rule-muted', function (d) { logLine('règle réduite au silence : ' + d.id + (d.auto ? ' (apprise : 2 rejets)' : ''), 'blocked'); renderRules(); });
+      M.on('rule-unmuted', renderRules);
+      M.on('dismiss', renderRules);
+
+      $('testForm').addEventListener('submit', function (e) {
+        e.preventDefault(); // démo : pas de vraie navigation
+        $('formResult').textContent = this.checkValidity() ? 'Envoyé ✓' : '';
+      });
+      $('f-consent').addEventListener('change', function () {
+        $('newsBtn').setAttribute('aria-disabled', String(!this.checked));
+      });
+      $('newsBtn').addEventListener('click', function () {
+        if (this.getAttribute('aria-disabled') === 'true') return; // inactif : ne fait rien (et Nour le remarque)
+        document.dispatchEvent(new CustomEvent('mascotte:signal', { detail: { name: 'success', message: { fr: 'Abonnement confirmé !', en: 'Subscribed!', ar: 'تم الاشتراك!' } } }));
+      });
+      $('idle').addEventListener('change', function (e) { M.configure({ idleDelay: +e.target.value }); });
+      $('successBtn').addEventListener('click', function () { M.signal('success'); });
+
+      function renderRules() {
+        var ul = $('rules');
+        ul.textContent = '';
+        M.getRules().forEach(function (r) {
+          var li = document.createElement('li');
+          var span = document.createElement('span');
+          span.textContent = r.id + ' · ' + r.priority + ' · rejets ' + r.dismissed + (r.muted ? ' · MUETTE' : '');
+          li.appendChild(span);
+          if (r.muted) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = 'Réactiver';
+            b.addEventListener('click', function () { M.unmuteRule(r.id); });
+            li.appendChild(b);
+          }
+          ul.appendChild(li);
+        });
+      }
+      renderRules();
+
+      /* --- Affichage de l'état --- */
+      function render() {
+        var s = M.getState();
+        $('stateView').textContent = JSON.stringify(s, null, 2);
+        document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === s.lang)); });
+        document.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.level === s.level)); });
+        $('theme').value = s.theme;
+      }
+      M.on('mood', render); M.on('show', render); M.on('hide', render);
+      setInterval(render, 1000);
+      render();
+    })();
+  </script>
+</body>
+</html>

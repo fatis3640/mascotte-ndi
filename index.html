@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nour, la mascotte d’interface qui sait se taire</title>
+  <meta name="description" content="Nour est une mascotte d’interface contextuelle et accessible : elle repère les erreurs et les blocages, aide une fois, puis se tait. Une balise, aucun framework.">
+  <meta name="theme-color" content="#171b3b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath fill='%23ff9f43' d='M60 4C68 13 72 21 66 29C63 32 57 32 54 29C48 21 52 13 60 4Z'/%3E%3Cpath fill='%23ffe9a6' stroke='%23b7791f' stroke-width='3' d='M60 30C80 44 102 64 102 90C102 115 83 132 60 132C37 132 18 115 18 90C18 64 40 44 60 30Z'/%3E%3Cellipse cx='46' cy='88' rx='6.5' ry='8.5' fill='%232b2540'/%3E%3Cellipse cx='74' cy='88' rx='6.5' ry='8.5' fill='%232b2540'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="mascotte/mascotte.css">
+  <link rel="stylesheet" href="demo/demo.css">
+</head>
+<body>
+  <a class="skip" href="#contenu" data-i18n="skip">Aller au contenu</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#contenu" aria-label="Nour">
+        <svg class="brand-flame" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path d="M12 1C17 7 20 12 17 19C15.5 23 8.5 23 7 19C4 12 7 7 12 1Z"/></svg>
+        <span>Nour</span>
+      </a>
+      <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:navLabel">
+        <a href="#philosophie" data-i18n="navPhilo">Philosophie</a>
+        <a href="#essayer" data-i18n="navTry">Essayer</a>
+        <a href="#reglages" data-i18n="navSettings">Réglages</a>
+        <a href="#integrer" data-i18n="navIntegrate">Intégrer</a>
+      </nav>
+      <div class="tools">
+        <div class="langs" role="group" aria-label="Langue" data-i18n-attr="aria-label:langLabel">
+          <button type="button" data-lang="fr" lang="fr" aria-pressed="true">FR</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="ar" lang="ar" aria-pressed="false">ع</button>
+        </div>
+        <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+          <span class="sr" data-i18n="darkMode">Mode sombre</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+
+    <!-- ============ Héros : la nuit, et une veilleuse ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-text">
+          <h1 id="hero-title" data-i18n="heroTitle">Une aide qui éclaire, puis s’éteint.</h1>
+          <p class="lead" data-i18n="heroLead">Nour est une mascotte d’interface qui comprend ce que vous faites : un e-mail mal tapé, un bouton qui ne répond pas, une hésitation. Elle aide une fois, clairement, puis se tait.</p>
+          <div class="cta">
+            <a class="btn btn-lamp" href="#essayer" data-i18n="heroCta1">Essayer sur un formulaire</a>
+            <a class="btn btn-ghost" href="#integrer" data-i18n="heroCta2">Voir l’intégration</a>
+          </div>
+          <p class="hero-note" data-i18n="heroNote">Une balise, aucun framework, aucun serveur.</p>
+        </div>
+        <div class="hero-art" id="heroArt"></div>
+      </div>
+    </section>
+
+    <!-- ============ Philosophie ============ -->
+    <section class="band" id="philosophie" aria-labelledby="philo-title"
+      data-mascotte-tip="Chaque ligne de ce tableau correspond à une règle de mon code."
+      data-mascotte-tip-en="Each row of this table matches a rule in my code."
+      data-mascotte-tip-ar="كل سطر في هذا الجدول يقابل قاعدة في الكود الخاص بي.">
+      <div class="wrap">
+        <h2 id="philo-title" data-i18n="philoTitle">L’anti-Clippy</h2>
+        <p class="intro" data-i18n="philoLead">Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie. Nour garde l’idée et corrige les défauts.</p>
+
+        <table class="versus">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="thOld">Le problème d’autrefois</th>
+              <th scope="col" data-i18n="thNew">Ce que fait Nour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="old1">Interrompait en pleine frappe.</th><td data-i18n="new1">Parle quand vous quittez un champ ou envoyez le formulaire, jamais pendant que vous écrivez.</td></tr>
+            <tr><th scope="row" data-i18n="old2">Revenait sans cesse.</th><td data-i18n="new2">Une intervention par minute au plus, et jamais deux fois le même conseil.</td></tr>
+            <tr><th scope="row" data-i18n="old3">Impossible à faire taire.</th><td data-i18n="new3">Un clic pour l’endormir, trois niveaux d’aide, et deux refus suffisent pour qu’elle abandonne un sujet.</td></tr>
+            <tr><th scope="row" data-i18n="old4">Des conseils génériques.</th><td data-i18n="new4">Lit le contexte : quel champ, quelle erreur, pourquoi ce bouton est grisé.</td></tr>
+            <tr><th scope="row" data-i18n="old5">Réservé à la souris.</th><td data-i18n="new5">Clavier complet, lecteur d’écran, arabe de droite à gauche, mouvement réduit.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="moods-title" data-i18n="moodsTitle">Une expression pour chaque situation</h3>
+        <ul class="moods" id="moods">
+          <li data-mood="idle"><span class="mood-art"></span><span data-i18n="moodIdle">Au repos</span></li>
+          <li data-mood="think"><span class="mood-art"></span><span data-i18n="moodThink">Vous hésitez</span></li>
+          <li data-mood="worried"><span class="mood-art"></span><span data-i18n="moodWorried">Une erreur</span></li>
+          <li data-mood="talk"><span class="mood-art"></span><span data-i18n="moodTalk">Elle explique</span></li>
+          <li data-mood="happy"><span class="mood-art"></span><span data-i18n="moodHappy">C’est réussi</span></li>
+          <li data-mood="sleep"><span class="mood-art"></span><span data-i18n="moodSleep">Vous l’avez endormie</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Essayer ============ -->
+    <section class="band band-surface" id="essayer" aria-labelledby="try-title">
+      <div class="wrap">
+        <h2 id="try-title" data-i18n="tryTitle">Essayez : faites des erreurs exprès</h2>
+        <p class="intro" data-i18n="tryLead">Ce formulaire d’inscription est un vrai terrain d’essai. Nour observe, vous gardez la main.</p>
+
+        <div class="try">
+          <form class="form" id="tryForm" novalidate data-mascotte-success="manual">
+            <fieldset>
+              <legend data-i18n="formLegend">Inscription d’équipe (fictive)</legend>
+
+              <div class="field">
+                <label for="f-name" data-i18n="fName">Nom complet</label>
+                <input id="f-name" name="name" type="text" required autocomplete="name">
+              </div>
+
+              <div class="field">
+                <label for="f-email" data-i18n="fEmail">Adresse e-mail</label>
+                <input id="f-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="nom@exemple.fr" dir="ltr">
+              </div>
+
+              <div class="field">
+                <label for="f-team" data-i18n="fTeam">Nom de l’équipe</label>
+                <input id="f-team" name="team" type="text" required pattern="[A-Za-z0-9؀-ۿ\-]{3,20}" aria-describedby="f-team-hint" autocomplete="off">
+                <small id="f-team-hint" data-i18n="fTeamHint">3 à 20 caractères : lettres, chiffres ou tirets.</small>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="f-size" data-i18n="fSize">Nombre de membres</label>
+                  <input id="f-size" name="size" type="number" required min="2" max="6" inputmode="numeric" aria-describedby="f-size-hint">
+                  <small id="f-size-hint" data-i18n="fSizeHint">Entre 2 et 6.</small>
+                </div>
+                <div class="field">
+                  <label for="f-school" data-i18n="fSchool">Établissement</label>
+                  <select id="f-school" name="school" required>
+                    <option value="" data-i18n="fSchoolPick">Choisir…</option>
+                    <option value="cesi-arras">CESI Arras</option>
+                    <option value="other" data-i18n="fSchoolOther">Autre établissement</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="check">
+                <input id="f-rules" name="rules" type="checkbox" required>
+                <span data-i18n="fRules">J’accepte le règlement de la nuit</span>
+              </label>
+            </fieldset>
+
+            <div class="submit-row">
+              <button type="submit" class="btn btn-primary" id="submitBtn" aria-disabled="true" aria-describedby="submit-hint" data-i18n="fSubmit">Inscrire l’équipe</button>
+              <small id="submit-hint" data-i18n="fSubmitHint">Disponible une fois le règlement accepté.</small>
+            </div>
+            <p class="form-result" id="formResult" role="status"></p>
+          </form>
+
+          <aside class="watch" aria-labelledby="checklist-title">
+            <h3 id="checklist-title" data-i18n="checkTitle">À essayer</h3>
+            <ul class="checklist" id="checklist">
+              <li data-check="email"><span class="tick" aria-hidden="true"></span><span data-i18n="c1">Tapez une adresse sans « @ », puis quittez le champ.</span><span class="sr done-label"></span></li>
+              <li data-check="typo"><span class="tick" aria-hidden="true"></span><span data-i18n="c2">Essayez « nom@gmial.com ».</span><span class="sr done-label"></span></li>
+              <li data-check="idle"><span class="tick" aria-hidden="true"></span><span data-i18n="c3">Placez-vous dans un champ et attendez 10 secondes sans écrire.</span><span class="sr done-label"></span></li>
+              <li data-check="rage"><span class="tick" aria-hidden="true"></span><span data-i18n="c4">Cliquez quatre fois vite sur le bouton grisé.</span><span class="sr done-label"></span></li>
+              <li data-check="success"><span class="tick" aria-hidden="true"></span><span data-i18n="c5">Remplissez tout correctement et envoyez.</span><span class="sr done-label"></span></li>
+              <li data-check="mute"><span class="tick" aria-hidden="true"></span><span data-i18n="c6">Fermez deux fois le même type de conseil : elle s’en souviendra.</span><span class="sr done-label"></span></li>
+            </ul>
+
+            <h3 id="journal-title" data-i18n="journalTitle">Ce que Nour a remarqué</h3>
+            <ol class="journal" id="journal" aria-labelledby="journal-title">
+              <li class="journal-empty" data-i18n="journalEmpty">Rien pour l’instant. Commencez à remplir le formulaire.</li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Réglages ============ -->
+    <section class="band" id="reglages" aria-labelledby="settings-title">
+      <div class="wrap">
+        <h2 id="settings-title" data-i18n="setTitle">Vous gardez la main</h2>
+        <p class="intro" data-i18n="setLead">Ces réglages pilotent Nour en direct et sont mémorisés sur cet appareil. Vous les retrouvez aussi en cliquant sur elle.</p>
+
+        <div class="settings">
+          <fieldset class="seg">
+            <legend data-i18n="setLevel">Quantité d’aide</legend>
+            <label><input type="radio" name="level" value="many"><span data-i18n="levelMany">Beaucoup</span></label>
+            <label><input type="radio" name="level" value="few"><span data-i18n="levelFew">L’essentiel</span></label>
+            <label><input type="radio" name="level" value="demand"><span data-i18n="levelDemand">Sur demande</span></label>
+          </fieldset>
+          <p class="seg-help" id="levelHelp"></p>
+
+          <div class="switches">
+            <label class="switch"><input type="checkbox" role="switch" id="awakeSw"><span data-i18n="setAwake">Nour éveillée</span></label>
+            <label class="switch"><input type="checkbox" role="switch" id="motionSw"><span data-i18n="setMotion">Réduire les animations</span></label>
+            <label class="switch"><input type="checkbox" role="switch" id="quickSw"><span data-i18n="setQuick">Démo rapide : anti-spam à 15 s au lieu de 60 s</span></label>
+          </div>
+
+          <div class="settings-actions">
+            <button type="button" class="btn btn-secondary" id="tourBtn" data-i18n="setTour">Revoir la visite guidée</button>
+            <button type="button" class="btn btn-secondary" id="forgetBtn" data-i18n="setForget">Oublier mes préférences</button>
+          </div>
+          <p class="settings-status" id="settingsStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Intégrer ============ -->
+    <section class="band band-surface" id="integrer" aria-labelledby="int-title"
+      data-mascotte-tip="Tout ce que vous voyez ici tient dans deux fichiers, sans dépendance."
+      data-mascotte-tip-en="Everything you see here fits in two files, with no dependencies."
+      data-mascotte-tip-ar="كل ما تراه هنا موجود في ملفين فقط، بلا أي اعتماديات.">
+      <div class="wrap">
+        <h2 id="int-title" data-i18n="intTitle">Intégrer en une ligne</h2>
+        <p class="intro" data-i18n="intLead">Copiez cette balise dans n’importe quelle page. Nour se configure avec des attributs, ou en JavaScript pour aller plus loin.</p>
+
+        <div class="code-block code-main">
+          <pre><code id="code1">&lt;script src="mascotte/mascotte.js" data-lang="fr" defer&gt;&lt;/script&gt;</code></pre>
+          <button type="button" class="copy" data-copy="code1" data-i18n="copy">Copier</button>
+        </div>
+
+        <div class="int-grid">
+          <div>
+            <h3 data-i18n="intHtmlTitle">Sans JavaScript</h3>
+            <p data-i18n="intHtmlLead">Des attributs suffisent pour donner du contexte.</p>
+            <div class="code-block">
+              <pre><code id="code2">&lt;section data-mascotte-tip="Astuce de section"&gt;
+&lt;input data-mascotte-hint="Format : AA-123-BB"&gt;
+&lt;form data-mascotte-success="Commande validée !"&gt;</code></pre>
+              <button type="button" class="copy" data-copy="code2" data-i18n="copy">Copier</button>
+            </div>
+          </div>
+          <div>
+            <h3 data-i18n="intJsTitle">Avec l’API</h3>
+            <p data-i18n="intJsLead">Vos propres règles, dans vos trois langues.</p>
+            <div class="code-block">
+              <pre><code id="code3">Mascotte.init({ level: 'few' });
+
+Mascotte.addRule({
+  id: 'quantite',
+  on: 'form-idle',
+  when: (ctx) =&gt; ctx.field.id === 'qte',
+  say: { fr: '10 articles maximum.',
+         en: '10 items maximum.' }
+});
+
+Mascotte.on('dismiss', (e) =&gt; console.log(e.rule));</code></pre>
+              <button type="button" class="copy" data-copy="code3" data-i18n="copy">Copier</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="doc-link"><a href="README.md" id="docLink" data-i18n="docLink">Documentation complète dans le README</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p data-i18n="foot1">Projet créé pour la Nuit de l’Info 2026, défi CESI Arras « Faire revenir une mascotte d’antan ».</p>
+      <p data-i18n="foot2">Code libre sous licence MIT. Police Readex Pro sous licence SIL OFL.</p>
+    </div>
+  </footer>
+
+  <script src="mascotte/mascotte.js" data-auto="false" defer></script>
+  <script src="demo/demo.js" defer></script>
+</body>
+</html>
