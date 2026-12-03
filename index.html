@@ -106,6 +106,8 @@
     });
     f.addEventListener('submit', function (e) { e.preventDefault(); });
     Loby.init();
+    // Arrivée sur une page importante : accueil court (selon le niveau Discrète ↔ Bavarde).
+    Loby.notify('page', { name: 'inscription' });
   })();
 </script>
 </body>

@@ -1,7 +1,8 @@
 /*!
  * Loby — petite huppe d'aide.
  * Intégration : <link rel="stylesheet" href="mascotte/loby.css"> + <script src="mascotte/loby.js"></script>
- * API : Loby.init({lang, position}), Loby.notify(event, data), Loby.mute(), Loby.hide(), Loby.show()
+ * API : Loby.init({lang, position}), Loby.notify(event, data), Loby.setLevel(0-3), Loby.clippy(on),
+ *       Loby.minimize(on), Loby.mute(), Loby.hide(), Loby.show()
  */
 (function (window, document) {
   'use strict';
@@ -93,9 +94,24 @@
         short: (n) => `${n} caractères ou plus, c'est beaucoup plus dur à deviner pour un pirate.`,
         pattern: 'Regarde l’exemple du champ : la saisie doit suivre exactement ce modèle.',
         bad: 'Vérifie les caractères tapés : la valeur ne correspond pas à ce que le champ attend.',
+        typo: "Le domaine ressemble à une faute de frappe : avec, aucun e-mail ne t'arriverait.",
       },
       sent: "C'est tout bon !",
       mute: 'Silence', unmute: 'Réactiver', hide: 'Masquer', close: 'Fermer', label: 'Loby, options',
+      menu: 'Options de Loby', min: 'Réduire', restore: 'Loby réduite : agrandir',
+      level: 'Discrète ↔ Bavarde', levels: ['Discrète', 'Normale', 'Attentive', 'Bavarde'],
+      typo: (s) => `Tu voulais dire ${s} ?`, fix: 'Corriger', altl: (a) => `Alt+L puis Entrée : ${a}.`,
+      good: 'Parfait.',
+      clippy: 'Mode Clippy', stop: 'Arrêter', clippyOn: 'Mode Clippy : je vais être pénible exprès.', clippyOff: 'Ouf. Mode Clippy coupé.',
+      nag: ["On dirait que tu remplis un formulaire ! Besoin d'aide ?", 'Tu tapes quelque chose ! Je peux aider ?', 'Tu es sûr de ce que tu écris ?', 'Coucou ! Je suis toujours là !', 'Besoin d’aide ? Et maintenant ?'],
+      welcome: (n) => n ? `Bienvenue sur la page « ${n} ».` : 'Bienvenue !', pageHelp: "Clique sur moi si tu as besoin d'aide.",
+      pages: {
+        accueil: ['Bienvenue ! Je suis Loby.', "Clique sur moi si tu as besoin de quelque chose."],
+        inscription: ["Bienvenue sur l'inscription.", 'Remplis les champs : je te signale ce qui manque.'],
+        connexion: ['Content de te revoir.', 'Je reste discrète pendant que tu te connectes.'],
+        contact: ["Une question ? C'est ici.", 'Ton adresse e-mail suffit pour qu’on te réponde.'],
+        paiement: ['Dernière étape : le paiement.', 'Vérifie le montant avant de valider.'],
+      },
     },
     en: {
       need: 'This field is required.',
@@ -110,9 +126,24 @@
         short: (n) => `${n} characters or more is much harder for an attacker to guess.`,
         pattern: 'Look at the field’s example: your input must follow that exact pattern.',
         bad: "Check what you typed: it isn't what this field expects.",
+        typo: 'The domain looks like a typo: with it, no email would ever reach you.',
       },
       sent: 'All good!',
       mute: 'Mute', unmute: 'Unmute', hide: 'Hide', close: 'Close', label: 'Loby, options',
+      menu: 'Loby options', min: 'Minimize', restore: 'Loby minimized: restore',
+      level: 'Quiet ↔ Chatty', levels: ['Quiet', 'Normal', 'Attentive', 'Chatty'],
+      typo: (s) => `Did you mean ${s}?`, fix: 'Fix it', altl: (a) => `Alt+L then Enter: ${a}.`,
+      good: 'Perfect.',
+      clippy: 'Clippy mode', stop: 'Stop', clippyOn: "Clippy mode: I'll be annoying on purpose.", clippyOff: 'Phew. Clippy mode off.',
+      nag: ["Looks like you're filling in a form! Need help?", "You're typing something! Can I help?", 'Are you sure about what you wrote?', "Hi! I'm still here!", 'Need help? How about now?'],
+      welcome: (n) => n ? `Welcome to the “${n}” page.` : 'Welcome!', pageHelp: 'Click me if you need help.',
+      pages: {
+        accueil: ["Welcome! I'm Loby.", 'Click me if you need anything.'],
+        inscription: ['Welcome to sign-up.', "Fill in the fields: I'll point out what's missing."],
+        connexion: ['Good to see you again.', "I'll stay quiet while you log in."],
+        contact: ['A question? Right here.', 'Your email address is enough for us to reply.'],
+        paiement: ['Last step: payment.', 'Check the amount before confirming.'],
+      },
     },
     ar: {
       need: 'هذا الحقل إجباري.',
@@ -127,35 +158,68 @@
         short: (n) => `كلمة من ${n} أحرف أو أكثر أصعب بكثير على المخترق.`,
         pattern: 'انظر إلى مثال الحقل: يجب أن يتبع ما تكتبه النموذج نفسه.',
         bad: 'راجع ما كتبته: هذا ليس ما ينتظره الحقل.',
+        typo: 'يبدو أن في النطاق خطأً مطبعيًا: بهذا العنوان لن تصلك أي رسالة.',
       },
       sent: 'كل شيء تمام!',
       mute: 'صمت', unmute: 'تفعيل', hide: 'إخفاء', close: 'إغلاق', label: 'Loby، خيارات',
+      menu: 'خيارات Loby', min: 'تصغير', restore: 'Loby مصغّرة: تكبير',
+      level: 'هادئة ↔ ثرثارة', levels: ['هادئة', 'عادية', 'منتبهة', 'ثرثارة'],
+      typo: (s) => `هل تقصد ${s}؟`, fix: 'تصحيح', altl: (a) => `Alt+L ثم Entrée: ${a}.`,
+      good: 'ممتاز.',
+      clippy: 'وضع Clippy', stop: 'إيقاف', clippyOn: 'وضع Clippy: سأكون مزعجة عمدًا.', clippyOff: 'أُف. أُوقف وضع Clippy.',
+      nag: ['يبدو أنك تملأ نموذجًا! تحتاج مساعدة؟', 'أنت تكتب شيئًا! هل أساعدك؟', 'هل أنت متأكد مما تكتبه؟', 'مرحبًا! ما زلت هنا!', 'تحتاج مساعدة؟ والآن؟'],
+      welcome: (n) => n ? `مرحبًا بك في صفحة «${n}».` : 'مرحبًا!', pageHelp: 'انقر عليّ إن احتجت مساعدة.',
+      pages: {
+        accueil: ['مرحبًا! أنا Loby.', 'انقر عليّ إن احتجت شيئًا.'],
+        inscription: ['مرحبًا بك في التسجيل.', 'املأ الحقول: سأنبهك إلى ما ينقص.'],
+        connexion: ['سعيدة برؤيتك مجددًا.', 'سأبقى هادئة أثناء تسجيل دخولك.'],
+        contact: ['سؤال؟ هنا المكان.', 'بريدك الإلكتروني يكفي لنرد عليك.'],
+        paiement: ['آخر خطوة: الدفع.', 'تحقق من المبلغ قبل التأكيد.'],
+      },
     },
   };
 
-  const KEY = 'loby:prefs';
-  const COOLDOWN = 60000;          // une intervention par minute au plus
-  const SLEEP_AFTER = 120000;      // sommeil après 2 min sans activité
-  const HINT_DELAY = 1600;         // geste d'abord, mot ensuite
+  const KEY = 'loby:prefs', PKEY = 'loby:pages';
   const GIVE_UP = 15000;           // sans correction, Loby rentre sans insister
+  // Discrète ↔ Bavarde : nombre d'interventions et délais. Le niveau 1 = comportement d'origine.
+  //  cool : écart minimal entre deux aides · hint : geste → mot · think : sortie du champ → aide
+  //  blur : aide à la sortie d'un champ · pause : aide après une pause de frappe (0 = jamais)
+  //  praise : félicite un champ réussi · page : 'once' | 'session' | 'always' · help : explication de page
+  const LEVELS = [
+    { cool: 180000, hint: 2600, think: 900, blur: false, pause: 0,    praise: false, page: 'once',    help: false, sleep: 60000 },
+    { cool: 60000,  hint: 1600, think: 550, blur: true,  pause: 0,    praise: false, page: 'session', help: false, sleep: 120000 },
+    { cool: 20000,  hint: 1000, think: 400, blur: true,  pause: 0,    praise: false, page: 'always',  help: true,  sleep: 180000 },
+    { cool: 6000,   hint: 600,  think: 250, blur: true,  pause: 2000, praise: true,  page: 'always',  help: true,  sleep: 300000 },
+  ];
+  const LV = () => LEVELS[prefs.level];
+  // Domaines courants : une faute de frappe proche (≤ 1 ou 2 opérations) est signalée.
+  const DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.fr', 'hotmail.com', 'hotmail.fr', 'outlook.com', 'outlook.fr',
+    'live.com', 'live.fr', 'icloud.com', 'orange.fr', 'free.fr', 'sfr.fr', 'laposte.net', 'wanadoo.fr',
+    'protonmail.com', 'proton.me', 'gmx.fr', 'gmx.com', 'aol.com', 'msn.com', 'yandex.com', 'mail.ru'];
+  const TLD_FIX = { con: 'com', cmo: 'com', ocm: 'com', vom: 'com', xom: 'com', comm: 'com', cpm: 'com', co: 'com', nte: 'net', ent: 'net', rf: 'fr', frr: 'fr' };
 
   let el = null, move, bubble, btext, menu, spot = null;
   let T = I18N.fr, state = 'idle', homeFace = -1;
   let tx = 0, ty = 0, away = false, flyTimer = 0, settleTimer = 0, glanceTimer = 0;
   let focused = null, target = null, targetCleanup = null;
-  let current = null, pendingT = 0, hintT = 0, giveUpT = 0;
+  let current = null, pendingT = 0, hintT = 0, giveUpT = 0, pauseT = 0, pageT = 0;
+  let live, actBtn, action = null, range, clippyOn = false, clippyT = 0, nagI = 0, lastNag = 0;
   let lastAt = -Infinity, lastAct = Date.now(), lastKey = 0;
   const refusals = {}, silenced = new Set();
   let prefs = load();
+  prefs.level = [0, 1, 2, 3].indexOf(prefs.level) < 0 ? 1 : prefs.level;
   const ctx = document.createElement('canvas').getContext('2d');
 
   const $ = (t) => (typeof t === 'string' ? document.querySelector(t) : t);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const isField = (n) => n && n.matches && n.matches(FIELD) && !(el && el.contains(n));
 
-  // Seules les préférences silence / masquage sont mémorisées.
+  // Seules les préférences silence / masquage / réduction / niveau sont mémorisées.
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ muted: !!prefs.muted, hidden: !!prefs.hidden })); } catch (e) { /* stockage indisponible */ } }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ muted: !!prefs.muted, hidden: !!prefs.hidden, min: !!prefs.min, level: prefs.level })); }
+    catch (e) { /* stockage indisponible */ }
+  }
 
   /* ---------- États ---------- */
   function setState(s) {
@@ -271,15 +335,27 @@
   }
 
   /* ---------- Bulle & menu ---------- */
-  function say(text, long) {
-    if (!text || prefs.muted) return hush();
+  // act : { label, run } → bouton d'action dans la bulle (ex. « Corriger »).
+  function say(text, long, act, force) {
+    if (!text || ((prefs.muted || prefs.min) && !force)) return hush();
     closeMenu();
     btext.textContent = text;
+    action = act || null;
+    actBtn.hidden = !action;
+    if (action) actBtn.textContent = action.label;
     bubble.classList.toggle('lb-long', !!long);
+    bubble.classList.toggle('lb-wide', !!action); // une suggestion ne doit jamais être tronquée
     bubble.classList.add('lb-show');
     fit(bubble);
+    // Annonce textuelle (lecteurs d'écran) : vidée puis remplie pour être relue même si identique.
+    live.textContent = '';
+    const msg = action ? text + ' ' + T.altl(action.label) : text;
+    setTimeout(() => { live.textContent = msg; }, 60);
   }
-  function hush() { bubble.classList.remove('lb-show'); }
+  function hush() {
+    if (bubble.contains(document.activeElement)) el.focus({ preventScroll: true });
+    bubble.classList.remove('lb-show'); action = null;
+  }
 
   // Garde la bulle (ou le menu) dans l'écran ; loin de la maison, elle s'étire
   // du côté opposé au champ pour ne pas le masquer.
@@ -293,19 +369,34 @@
     node.classList.toggle('lb-below', h.top + ty - nh - 12 < 0);
   }
 
+  function menuText() {
+    menu.setAttribute('aria-label', T.menu);
+    menu.querySelector('[data-act="min"]').textContent = T.min;
+    menu.querySelector('[data-act="mute"]').textContent = prefs.muted ? T.unmute : T.mute;
+    const c = menu.querySelector('[data-act="clippy"]');
+    c.textContent = T.clippy; c.setAttribute('aria-pressed', String(clippyOn));
+    menu.querySelector('.lb-lvl-t').textContent = T.level;
+    range.value = prefs.level;
+    range.setAttribute('aria-label', T.level);
+    range.setAttribute('aria-valuetext', T.levels[prefs.level]);
+    menu.querySelector('.lb-lvl-v').textContent = T.levels[prefs.level];
+  }
   function openMenu() {
     hush();
-    menu.firstChild.textContent = prefs.muted ? T.unmute : T.mute;
-    menu.lastChild.textContent = T.hide;
+    menuText();
     menu.hidden = false;
+    el.setAttribute('aria-expanded', 'true');
     fit(menu);
     requestAnimationFrame(() => menu.classList.add('lb-show'));
-    menu.firstChild.focus({ preventScroll: true });
+    menu.querySelector('button').focus({ preventScroll: true });
   }
-  function closeMenu() {
+  function closeMenu(refocus) {
     if (!menu || menu.hidden) return;
+    const inside = menu.contains(document.activeElement);
     menu.classList.remove('lb-show');
     menu.hidden = true;
+    el.setAttribute('aria-expanded', 'false');
+    if (refocus || inside) el.focus({ preventScroll: true });
   }
 
   /* ---------- Halo autour du champ ---------- */
@@ -336,11 +427,51 @@
     if (v.patternMismatch) return 'pattern';
     return 'bad';
   }
+  // Distance d'édition avec transposition (hotmial → hotmail = 1).
+  function osa(a, b) {
+    const d = [];
+    for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  // Adresse corrigée si le domaine ressemble à une faute de frappe, sinon null.
+  function typoOf(f) {
+    if (!f || f.type !== 'email') return null;
+    const v = f.value.trim(), at = v.lastIndexOf('@');
+    if (at < 1) return null;
+    const dom = v.slice(at + 1).toLowerCase();
+    if (!dom || DOMAINS.indexOf(dom) >= 0) return null;
+    let best = null, bd = 9;
+    DOMAINS.forEach((x) => { const k = osa(dom, x); if (k < bd) { bd = k; best = x; } });
+    if (best && bd <= (dom.length <= 7 ? 1 : 2)) return v.slice(0, at + 1) + best;
+    const dot = dom.lastIndexOf('.'), tld = dom.slice(dot + 1);
+    if (dot > 0 && TLD_FIX[tld]) return v.slice(0, at + 1) + dom.slice(0, dot + 1) + TLD_FIX[tld];
+    return null;
+  }
+  function fixAction(f) {
+    return { label: T.fix, run() {
+      const s = typoOf(f);
+      if (!s) return;
+      f.value = s;
+      f.dispatchEvent(new Event('input', { bubbles: true }));
+      f.dispatchEvent(new Event('change', { bubbles: true }));
+      f.focus({ preventScroll: true });
+    } };
+  }
+
   function fieldKind(f) {
     if (f.type === 'email' || f.type === 'password') return f.type;
     return /name|nom|اسم/i.test([f.autocomplete, f.name, f.id].join(' ')) ? 'name' : '';
   }
-  const hintFor = (f, p) => p === 'need' ? (T.needX[fieldKind(f)] || T.need) : p === 'short' ? T.short(f.minLength) : T[p];
+  const hintFor = (f, p) => p === 'typo' ? T.typo(typoOf(f)) : p === 'need' ? (T.needX[fieldKind(f)] || T.need) : p === 'short' ? T.short(f.minLength) : T[p];
+  const sayHint = (f, p) => say(hintFor(f, p), false, p === 'typo' ? fixAction(f) : null);
   const whyFor = (f, p) => p === 'short' ? T.why.short(f.minLength) : T.why[p];
   const topicOf = (f, p) => (f.id || f.name || f.type) + ':' + p;
   const filled = (f) => f.type === 'password' ? !f.validity.valueMissing : f.value !== '';
@@ -365,7 +496,7 @@
       spotOn(f, kind === 'warning');
       setTimeout(() => { if (target === f) { lookAt(f); if (bubble.classList.contains('lb-show')) fit(bubble); } }, 950);
       // Corrigé → success puis retour à sa place.
-      const onInput = () => { if (!problem(f) && filled(f)) celebrate(); };
+      const onInput = () => { if (!problem(f) && filled(f) && !typoOf(f)) celebrate(); };
       f.addEventListener('input', onInput);
       f.addEventListener('change', onInput);
       targetCleanup = () => { f.removeEventListener('input', onInput); f.removeEventListener('change', onInput); };
@@ -374,7 +505,7 @@
   }
 
   function canHelp(force) {
-    return el && !el.hidden && !prefs.muted && !document.hidden && (force || Date.now() - lastAt >= COOLDOWN);
+    return el && !el.hidden && !prefs.muted && !prefs.min && !clippyOn && !document.hidden && (force || Date.now() - lastAt >= LV().cool);
   }
 
   // Aide graduée : 1) Loby va désigner le champ, 2) une ligne d'indice, 3) l'explication si on la touche.
@@ -385,10 +516,10 @@
     const hint = () => {
       if (!current || current.f !== f) return;
       if (Date.now() - lastKey < 1500) { hintT = setTimeout(hint, 700); return; } // jamais pendant la frappe
-      say(hintFor(f, p));
+      sayHint(f, p);
       current.level = 2;
     };
-    hintT = setTimeout(hint, warn ? 900 : HINT_DELAY);
+    hintT = setTimeout(hint, warn ? 900 : p === 'typo' ? 700 : LV().hint);
     const giveUp = () => {
       if (!current || current.f !== f) return;
       if (focused === f) { giveUpT = setTimeout(giveUp, 4000); return; }
@@ -428,29 +559,137 @@
     lookAt(focused);
   }
 
+  // Problème à signaler : validité native d'abord, puis faute de frappe dans le domaine.
+  const issue = (f) => problem(f) || (typoOf(f) ? 'typo' : null);
+
   function onBlur(e) {
     const f = e.target;
     if (f !== focused) return;
     focused = null;
+    clearTimeout(pauseT);
     setTimeout(() => { if (!focused && state === 'observing') settle(); }, 60);
-    if (el.contains(e.relatedTarget) || !document.hasFocus()) return;
-    const p = problem(f);
-    if (!p || silenced.has(topicOf(f, p)) || current || !canHelp()) return;
+    if (el.contains(e.relatedTarget) || !document.hasFocus() || !isField(f)) return;
+    const p = issue(f), lv = LV();
+    // Bavarde : un mot d'encouragement quand le champ est bon.
+    if (!p) {
+      if (lv.praise && filled(f) && !current && canHelp()) { lastAt = Date.now(); say(T.good); clearTimeout(pageT); pageT = setTimeout(hush, 1800); }
+      return;
+    }
+    // Faute de frappe : aide concrète, proposée à tous les niveaux (hors silence / sujet refusé deux fois).
+    const typo = p === 'typo';
+    if (silenced.has(topicOf(f, p)) || current || !canHelp(typo) || (!typo && !lv.blur)) return;
     clearTimeout(pendingT);
     if (state === 'idle' || state === 'observing') setState('thinking');
     pendingT = setTimeout(() => {
-      if (focused === f || problem(f) !== p || current || !canHelp()) { if (state === 'thinking') settle(); return; }
+      if (focused === f || issue(f) !== p || current || !canHelp(typo)) { if (state === 'thinking') settle(); return; }
       intervene(f, p, false);
-    }, 550);
+    }, lv.think);
   }
+
+  // Bavarde : aide après une pause de frappe, sans attendre la sortie du champ.
+  function onPause(f) {
+    const p = issue(f);
+    if (focused !== f || !p || p === 'need' || current || silenced.has(topicOf(f, p)) || !canHelp()) return;
+    intervene(f, p, false);
+  }
+
+  /* ---------- Mode Clippy (comparaison) : interrompt pendant la frappe et se répète ---------- */
+  function nag() {
+    if (!clippyOn || el.hidden || !menu.hidden) return;
+    lastNag = Date.now();
+    release();
+    setState('helping');
+    if (focused) { flyTo(focused); spotOn(focused, false); } else goHome();
+    say(T.nag[nagI++ % T.nag.length], false, { label: T.stop, run: () => clippy(false) }, true);
+  }
+  function clippy(on) {
+    on = !!on;
+    if (on === clippyOn) return;
+    clippyOn = on;
+    clearInterval(clippyT);
+    if (on) {
+      if (prefs.min) minimize(false);
+      release();
+      say(T.clippyOn, false, { label: T.stop, run: () => clippy(false) }, true);
+      clippyT = setInterval(() => { if (Date.now() - lastNag > 5000) nag(); }, 6000);
+    } else {
+      release(); goHome(); settle();
+      say(T.clippyOff, false, null, true);
+      clearTimeout(pageT); pageT = setTimeout(hush, 2500);
+    }
+    if (!menu.hidden) menuText();
+  }
+
+  /* ---------- Réduire : Loby devient une pastille, un clic (ou Entrée) l'agrandit ---------- */
+  function minimize(on) {
+    on = on !== false;
+    if (on) { clippy(false); release(); goHome(); closeMenu(); hush(); }
+    prefs.min = on; save();
+    el.classList.toggle('lb-min', on);
+    el.setAttribute('aria-label', on ? T.restore : T.label);
+    if (on) el.removeAttribute('aria-expanded'); else el.setAttribute('aria-expanded', String(!menu.hidden));
+    settle();
+  }
+
+  function setLevel(n) {
+    n = clamp(Math.round(+n) || 0, 0, 3);
+    prefs.level = n; save();
+    if (!menu.hidden) menuText();
+    return n;
+  }
+
+  /* ---------- Arrivée sur une page importante ---------- */
+  function page(d) {
+    d = d || {};
+    if (!el || el.hidden || prefs.muted || prefs.min || clippyOn) return false;
+    const lv = LV(), name = String(d.name || '').trim(), key = name.toLowerCase();
+    if (lv.page !== 'always') {
+      try {
+        const st = lv.page === 'once' ? localStorage : sessionStorage;
+        const seen = JSON.parse(st.getItem(PKEY)) || [];
+        if (seen.indexOf(key) >= 0) return false;
+        seen.push(key); st.setItem(PKEY, JSON.stringify(seen));
+      } catch (e) { /* stockage indisponible : on accueille quand même */ }
+    }
+    const known = T.pages[PAGE_ALIAS[key] || key];
+    const hello = d.text || (known ? known[0] : T.welcome(name));
+    const help = d.help || (known ? known[1] : T.pageHelp);
+    const msg = lv.help && help ? hello + ' ' + help : hello;
+    release(); goHome();
+    lastAt = Date.now();
+    setState('success');
+    say(msg, true);
+    clearTimeout(settleTimer); clearTimeout(pageT);
+    settleTimer = setTimeout(settle, 1700);
+    pageT = setTimeout(() => { if (btext.textContent === msg) hush(); }, clamp(msg.length * 70, 3500, 9000));
+    return true;
+  }
+  const PAGE_ALIAS = { home: 'accueil', index: 'accueil', signup: 'inscription', register: 'inscription', login: 'connexion',
+    signin: 'connexion', checkout: 'paiement', payment: 'paiement', 'تسجيل': 'inscription', 'دفع': 'paiement' };
 
   function onKey(e) {
     activity();
-    if (e.key === 'Escape') {
-      if (menu && !menu.hidden) { closeMenu(); el.focus({ preventScroll: true }); return; }
-      if (current) return refuse();
+    // Alt+L : aller à Loby (ou au bouton d'action de sa bulle, ex. « Corriger »).
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyL' && el && !el.hidden) {
+      e.preventDefault();
+      if (action && bubble.classList.contains('lb-show')) actBtn.focus({ preventScroll: true });
+      else el.focus({ preventScroll: true });
+      return;
     }
-    if (isField(e.target) && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) { lastKey = Date.now(); hush(); }
+    if (e.key === 'Escape') {
+      if (menu && !menu.hidden) { closeMenu(true); return; }
+      if (clippyOn) return clippy(false);
+      if (current) return refuse();
+      if (bubble.classList.contains('lb-show')) return hush();
+    }
+    if (isField(e.target) && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) {
+      lastKey = Date.now();
+      if (clippyOn) { if (lastKey - lastNag > 2500) setTimeout(nag, 300); return; } // Clippy : coupe la parole exprès
+      if (!current) hush();
+      const f = e.target, lv = LV();
+      clearTimeout(pauseT);
+      if (lv.pause) pauseT = setTimeout(() => onPause(f), lv.pause);
+    }
   }
 
   function onType(e) { if (e.target === focused) lookAt(focused); }
@@ -461,7 +700,13 @@
     if (!form.elements) return;
     clearTimeout(pendingT);
     const bad = Array.prototype.filter.call(form.elements, (f) => isField(f) && problem(f));
-    if (!bad.length) { if (!prefs.muted) celebrate(T.sent); return; }
+    if (!bad.length) {
+      // Pas d'erreur bloquante, mais une adresse probablement mal tapée : on la propose avant de se réjouir.
+      const t = Array.prototype.find.call(form.elements, (f) => isField(f) && typoOf(f) && !silenced.has(topicOf(f, 'typo')));
+      if (t && canHelp(true)) return intervene(t, 'typo', false);
+      if (!prefs.muted && !prefs.min) celebrate(T.sent);
+      return;
+    }
     const f = bad.find((x) => !silenced.has(topicOf(x, problem(x))));
     if (f && canHelp(true)) intervene(f, problem(f), true);
   }
@@ -470,6 +715,7 @@
   function onPoke(e) {
     if (e.target.closest('.lb-bubble, .lb-menu')) return;
     activity();
+    if (prefs.min) { minimize(false); return; }
     if (current && current.level < 3 && !prefs.muted) {
       clearTimeout(hintT);
       current.level = 3;
@@ -499,7 +745,7 @@
   function onPointer() { const n = Date.now(); if (n - lastMove > 1000) { lastMove = n; activity(); } }
 
   setInterval(() => {
-    if (el && !el.hidden && state !== 'sleeping' && !current && Date.now() - lastAct > SLEEP_AFTER) {
+    if (el && !el.hidden && !clippyOn && state !== 'sleeping' && !current && Date.now() - lastAct > LV().sleep) {
       release(); goHome(); closeMenu(); setState('sleeping');
     }
   }, 5000);
@@ -525,9 +771,9 @@
     T = I18N[lang];
     el.lang = lang;
     el.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    el.setAttribute('aria-label', T.label);
+    el.setAttribute('aria-label', prefs.min ? T.restore : T.label);
     bubble.querySelector('.lb-x').setAttribute('aria-label', T.close);
-    if (!menu.hidden) openMenu();
+    if (!menu.hidden) menuText();
     // Sans position imposée : en bas à droite en LTR, en bas à gauche en RTL.
     if (!el._fixedPos) {
       el.dataset.pos = lang === 'ar' ? 'bottom-left' : 'bottom-right';
@@ -535,7 +781,7 @@
       if (!away) setFace(homeFace);
       else if (target) flyTo(target);
     }
-    if (current && bubble.classList.contains('lb-show')) say(current.level === 3 ? whyFor(current.f, current.p) : hintFor(current.f, current.p), current.level === 3);
+    if (current && bubble.classList.contains('lb-show')) { if (current.level === 3) say(whyFor(current.f, current.p), true); else sayHint(current.f, current.p); }
     if (lang !== curLang) { curLang = lang; document.dispatchEvent(new CustomEvent('loby:lang', { detail: lang })); }
     return lang;
   }
@@ -548,15 +794,23 @@
     el.className = 'loby';
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
-    el.setAttribute('aria-haspopup', 'menu');
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
     el.dataset.state = 'idle';
     el.innerHTML = `<div class="lb-move">${SVG}` +
-      '<div class="lb-bubble" role="status" aria-live="polite"><span class="lb-text"></span><button type="button" class="lb-x">×</button></div>' +
-      '<div class="lb-menu" role="menu" hidden><button type="button" role="menuitem" data-act="mute"></button><button type="button" role="menuitem" data-act="hide"></button></div></div>';
+      '<div class="lb-bubble"><span class="lb-text"></span><button type="button" class="lb-act" hidden></button><button type="button" class="lb-x">×</button></div>' +
+      '<div class="lb-menu" role="dialog" hidden>' +
+        '<button type="button" data-act="min"></button><button type="button" data-act="mute"></button>' +
+        '<label class="lb-lvl"><span class="lb-lvl-t"></span><input type="range" min="0" max="3" step="1"><output class="lb-lvl-v"></output></label>' +
+        '<button type="button" data-act="clippy" aria-pressed="false"></button>' +
+      '</div></div><div class="lb-live" role="status" aria-live="polite" aria-atomic="true"></div>';
     move = el.firstChild;
     bubble = el.querySelector('.lb-bubble');
     btext = bubble.firstChild;
+    actBtn = bubble.querySelector('.lb-act');
     menu = el.querySelector('.lb-menu');
+    range = menu.querySelector('input');
+    live = el.querySelector('.lb-live');
     if (opts.position) { el._fixedPos = true; el.dataset.pos = opts.position; }
     // ?lang= (tests) l'emporte ; sinon la langue passée à init, sinon détection.
     setLang(urlLang() || opts.lang);
@@ -565,19 +819,26 @@
     homeFace = /left/.test(el.dataset.pos) ? 1 : -1;
     setFace(homeFace);
     if (prefs.hidden) el.hidden = true;
+    if (prefs.min) minimize(true);
     settle();
 
     el.addEventListener('click', onPoke);
     el.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); onPoke(e); }
     });
-    bubble.querySelector('.lb-x').addEventListener('click', refuse);
+    bubble.querySelector('.lb-x').addEventListener('click', () => { if (clippyOn) hush(); else refuse(); }); // en Clippy, × ne suffit pas : il revient
+    actBtn.addEventListener('click', () => { const a = action; if (a) a.run(); });
     menu.addEventListener('click', (e) => {
       const act = e.target.dataset && e.target.dataset.act;
-      closeMenu();
+      if (!act) return;
+      closeMenu(true);
       if (act === 'mute') api.mute(!prefs.muted);
-      if (act === 'hide') api.hide();
+      if (act === 'min') minimize(true);
+      if (act === 'clippy') clippy(!clippyOn);
     });
+    range.addEventListener('input', () => { setLevel(range.value); });
+    // Le menu se ferme quand le focus le quitte (Tab au-delà du dernier réglage).
+    el.addEventListener('focusout', (e) => { if (!menu.hidden && !el.contains(e.relatedTarget) && e.relatedTarget) closeMenu(); });
 
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
@@ -600,6 +861,7 @@
     if (!el) return;
     activity();
     switch (event) {
+      case 'page':    return page(data);
       case 'help':    return prefs.muted ? undefined : assist('helping', data);
       case 'warn':    return prefs.muted ? undefined : assist('warning', data);
       case 'success': return celebrate(data && data.text);
@@ -616,14 +878,19 @@
     get lang() { return curLang; },
     notify,
     setState,
+    setLevel(n) { return setLevel(n); },
+    get level() { return prefs.level; },
+    clippy(on) { if (el) clippy(on !== false); },
+    minimize(on) { if (el) minimize(on); },
     // mute() / mute(true) : silence ; mute(false) : réactiver. Mémorisé.
     mute(on) {
       if (!el) return;
       prefs.muted = on !== false; save();
-      release(); goHome(); closeMenu();
+      if (prefs.muted) clippy(false);
+      release(); goHome(); closeMenu(); hush();
       settle();
     },
-    hide() { if (el) { release(); goHome(); closeMenu(); el.hidden = true; prefs.hidden = true; save(); } },
+    hide() { if (el) { clippy(false); hush(); release(); goHome(); closeMenu(); el.hidden = true; prefs.hidden = true; save(); } },
     show() { if (el) { el.hidden = false; prefs.hidden = false; save(); settle(); } },
   };
   window.Loby = api;
