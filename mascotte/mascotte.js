@@ -1,9 +1,11 @@
 /*!
- * Mascotte « Nour » — compagnon d'interface contextuel
- * Une veilleuse qui aide vraiment, et qui sait se taire.
+ * Mascotte « Loby » — compagnon d'interface contextuel
+ * Loby — Born in Code Lab, made to help.
+ * Elle aide vraiment, et elle sait se taire.
  *
  * Intégration en une ligne :
  *   <script src="mascotte/mascotte.js" defer></script>
+ * (le personnage, mascotte/loby.js + loby.css, est chargé tout seul)
  *
  * Licence MIT.
  */
@@ -21,7 +23,19 @@
   // Doit être lu immédiatement : currentScript vaut null plus tard.
   const SCRIPT = document.currentScript;
 
-  const MOODS = Object.freeze(['idle', 'talk', 'think', 'happy', 'worried', 'sleep']);
+  // Les 12 expressions de Loby (dessinées et animées par mascotte/loby.js).
+  const MOODS = Object.freeze(['calm', 'happy', 'excited', 'curious', 'surprised', 'thinking',
+    'helpful', 'shy', 'tired', 'sleeping', 'hopeful', 'proud']);
+  // Anciens noms d'humeur (API v1) : toujours acceptés.
+  const MOOD_ALIASES = Object.freeze({
+    idle: 'calm', talk: 'helpful', think: 'thinking', worried: 'surprised', sleep: 'sleeping',
+  });
+  // Enchaînements naturels : une émotion « événement » glisse vers la suivante.
+  //   surprise d'une erreur → réfléchit à la solution ; hésitation → réflexion ;
+  //   joie explosive → fierté posée.
+  const MOOD_FOLLOW = Object.freeze({
+    surprised: ['thinking', 1300], curious: ['thinking', 2600], excited: ['proud', 2400],
+  });
   const THEMES = Object.freeze(['auto', 'light', 'dark']);
   // Niveaux d'aide : beaucoup / peu (seulement l'important) / seulement sur demande.
   const LEVELS = Object.freeze(['many', 'few', 'demand']);
@@ -31,8 +45,8 @@
   const LANG_NAMES = { fr: 'Français', en: 'English', ar: 'العربية' };
 
   const DEFAULTS = Object.freeze({
-    mount: null,         // Élément (ou sélecteur) hôte : Nour s'affiche « en ligne » au lieu de flotter
-    mood: 'idle',        // humeur de départ
+    mount: null,         // Élément (ou sélecteur) hôte : Loby s'affiche « en ligne » au lieu de flotter
+    mood: 'calm',        // humeur de départ (une des 12 expressions)
     size: null,          // ex. '96px' ; sinon la valeur de --mscn-size dans le CSS
     theme: 'auto',       // 'auto' | 'light' | 'dark'
     lang: null,          // 'fr' | 'en' | 'ar' ; sinon <html lang>, puis la langue du navigateur
@@ -41,10 +55,11 @@
     persist: true,       // mémoriser les choix de l'utilisateur (localStorage)
     storageKey: 'mascotte:prefs:v1',
     strings: null,       // { fr: {...}, en: {...} } pour surcharger les textes
-    onHelp: null,        // function(api) -> message affiché quand l'utilisateur clique sur Nour
+    onHelp: null,        // function(api) -> message affiché quand l'utilisateur clique sur Loby
     // --- Compréhension du contexte ---
-    detectors: null,     // { formIdle, invalidInput, rageClick, firstVisit, tips, success } : false pour désactiver
+    detectors: null,     // { formIdle, invalidInput, rageClick, firstVisit, tips, success, inactivity } : false pour désactiver
     idleDelay: 20000,    // inactivité sur un champ avant de proposer de l'aide (ms)
+    tiredDelay: 60000,   // aucune activité sur la page → Loby bâille, sans rien dire (ms) ; 0 pour désactiver
     tipSelector: '[data-mascotte-tip]', // éléments porteurs d'une astuce de section
     tipDwell: 1200,      // temps de présence à l'écran avant l'astuce (ms) : pas de bavardage en plein défilement
     rules: null,         // [ { id, on, when, say, priority, mood, once, fallbackMood } ] : règles en plus
@@ -53,10 +68,12 @@
     // --- Contrôle ---
     tour: null,          // [ { target: '#sel', text: '…' | {fr,en,ar}, mood? } ] : visite guidée
     shortcut: 'KeyN',    // Alt + cette touche (KeyboardEvent.code) ouvre l'aide ; false pour désactiver
-    draggable: true,     // l'utilisateur peut déplacer Nour (mode flottant)
+    draggable: true,     // l'utilisateur peut déplacer Loby (mode flottant)
     position: 'auto',    // 'auto' (bas, côté fin de lecture) | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
     injectCSS: true,     // charger mascotte.css automatiquement
     cssHref: null,       // chemin explicite vers mascotte.css (sinon déduit du <script>)
+    lobyHref: null,      // chemin explicite vers loby.js (sinon déduit du <script>)
+    sketch: 'static',    // trait de Loby : 'boil' (crayonné vivant) | 'static' | 'none'
     debug: false,        // journalise les événements dans la console (console.info)
   });
 
@@ -65,15 +82,15 @@
      ===================================================================== */
   const I18N = {
     fr: {
-      avatar: 'Nour, votre assistante : ouvrir l’aide',
-      avatarAsleep: 'Nour dort : cliquer pour la réveiller',
-      bubble: 'Message de Nour',
+      avatar: 'Loby, votre assistante : ouvrir l’aide',
+      avatarAsleep: 'Loby dort : cliquer pour la réveiller',
+      bubble: 'Message de Loby',
       close: 'Fermer',
       askHelp: 'Que puis-je faire pour vous ?',
-      sleepAction: 'Dors, Nour',
+      sleepAction: 'Dors, Loby',
       wakeMsg: 'Me revoilà ! Je reste discrète, promis.',
       // Règles
-      welcome: 'Bonjour, je suis Nour ! Je reste discrète : je n’interviens que si je peux vraiment aider. Cliquez sur moi quand vous voulez.',
+      welcome: 'Bonjour, je suis Loby ! Je reste discrète : je n’interviens que si je peux vraiment aider. Cliquez sur moi quand vous voulez.',
       gotIt: 'Compris',
       onlyOnDemand: 'Seulement si je demande',
       mute: 'Ne plus me dire ça',
@@ -102,7 +119,7 @@
       helpErrorsN: 'Il reste {count} champs à corriger dans ce formulaire.',
       // Réglages
       settings: 'Réglages',
-      settingsTitle: 'Réglages de Nour',
+      settingsTitle: 'Réglages de Loby',
       level: 'Quantité d’aide',
       levelMany: 'Beaucoup',
       levelFew: 'L’essentiel (erreurs, blocages)',
@@ -138,14 +155,14 @@
       'rule:success': 'Félicitations',
     },
     en: {
-      avatar: 'Nour, your assistant: open help',
-      avatarAsleep: 'Nour is asleep: click to wake her up',
-      bubble: 'Message from Nour',
+      avatar: 'Loby, your assistant: open help',
+      avatarAsleep: 'Loby is asleep: click to wake her up',
+      bubble: 'Message from Loby',
       close: 'Close',
       askHelp: 'How can I help you?',
-      sleepAction: 'Sleep, Nour',
+      sleepAction: 'Sleep, Loby',
       wakeMsg: 'I’m back! I’ll stay discreet, promise.',
-      welcome: 'Hi, I’m Nour! I stay quiet and only step in when I can really help. Click me whenever you like.',
+      welcome: 'Hi, I’m Loby! I stay quiet and only step in when I can really help. Click me whenever you like.',
       gotIt: 'Got it',
       onlyOnDemand: 'Only when I ask',
       mute: 'Don’t tell me this again',
@@ -173,7 +190,7 @@
       helpErrors1: 'One field still needs fixing in this form.',
       helpErrorsN: '{count} fields still need fixing in this form.',
       settings: 'Settings',
-      settingsTitle: 'Nour’s settings',
+      settingsTitle: 'Loby’s settings',
       level: 'Amount of help',
       levelMany: 'A lot',
       levelFew: 'Essentials only (errors, blockers)',
@@ -207,14 +224,14 @@
       'rule:success': 'Congratulations',
     },
     ar: {
-      avatar: 'نور، مساعدتك: افتح المساعدة',
-      avatarAsleep: 'نور نائمة: انقر لإيقاظها',
-      bubble: 'رسالة من نور',
+      avatar: 'لوبي، مساعدتك: افتح المساعدة',
+      avatarAsleep: 'لوبي نائمة: انقر لإيقاظها',
+      bubble: 'رسالة من لوبي',
       close: 'إغلاق',
       askHelp: 'كيف يمكنني مساعدتك؟',
-      sleepAction: 'نامي يا نور',
+      sleepAction: 'نامي يا لوبي',
       wakeMsg: 'عدتُ! سأبقى هادئة، أعدك.',
-      welcome: 'مرحبًا، أنا نور! أبقى هادئة ولا أتدخل إلا إذا كان بإمكاني المساعدة حقًا. انقر عليّ متى شئت.',
+      welcome: 'مرحبًا، أنا لوبي! أبقى هادئة ولا أتدخل إلا إذا كان بإمكاني المساعدة حقًا. انقر عليّ متى شئت.',
       gotIt: 'فهمت',
       onlyOnDemand: 'فقط عندما أطلب',
       mute: 'لا تذكري هذا مجددًا',
@@ -242,7 +259,7 @@
       helpErrors1: 'بقي حقل واحد يحتاج إلى تصحيح في هذا النموذج.',
       helpErrorsN: 'عدد الحقول التي تحتاج إلى تصحيح في هذا النموذج: {count}.',
       settings: 'الإعدادات',
-      settingsTitle: 'إعدادات نور',
+      settingsTitle: 'إعدادات لوبي',
       level: 'مقدار المساعدة',
       levelMany: 'كثيرة',
       levelFew: 'الأساسي فقط (الأخطاء والعوائق)',
@@ -287,7 +304,8 @@
     lang: 'fr',
     level: 'many',
     asleep: false,
-    mood: 'idle',
+    mood: 'calm',
+    loby: null,          // instance du personnage (mascotte/loby.js)
     // DOM
     root: null, avatar: null, bubble: null, textEl: null, actionsEl: null, closeBtn: null, srEl: null,
     // Messages
@@ -296,7 +314,7 @@
     lastAuto: -Infinity, // horodatage de la dernière intervention spontanée
     msgCount: 0,
     // Minuteries
-    blinkTimer: 0, hideTimer: 0, moodTimer: 0, announceTimer: 0, nextTimer: 0,
+    followTimer: 0, tiredTimer: 0, hideTimer: 0, moodTimer: 0, announceTimer: 0, nextTimer: 0,
     hovering: false,
     reducedMotion: false,
     // Contexte
@@ -476,85 +494,46 @@
   }
 
   /* =====================================================================
-     4. Le personnage (SVG)
+     4. Le personnage : Loby
      ---------------------------------------------------------------------
-     Une goutte de lumière surmontée d'une petite flamme.
-     Toutes les pièces sont présentes en permanence ; le CSS choisit
-     lesquelles montrer selon .mscn[data-mood].
-     viewBox : 120 × 140.
+     Le dessin et toutes ses animations vivent dans mascotte/loby.js
+     (composant autonome, réutilisable seul). Le moteur ne fait que lui
+     dire quelle expression prendre. Si la page n'a pas chargé loby.js,
+     on le charge à côté de mascotte.js.
      ===================================================================== */
+  const lobyWaiting = [];
+  let lobyLoading = false;
 
-  /** Petite étoile à 4 branches centrée en (x, y), de rayon r. */
-  function star(x, y, r) {
-    const k = r / 3;
-    return `<path d="M${x} ${y - r} L${x + k} ${y - k} L${x + r} ${y} L${x + k} ${y + k}
-      L${x} ${y + r} L${x - k} ${y + k} L${x - r} ${y} L${x - k} ${y - k} Z"/>`;
+  function guessLobyHref() {
+    if (!SCRIPT || !SCRIPT.src) return null;
+    const href = SCRIPT.src.replace(/mascotte(\.min)?\.js(\?.*)?$/, 'loby.js');
+    return href === SCRIPT.src ? null : href;
   }
 
-  function figureSVG(gradId) {
-    gradId = gradId || 'mscn-g-body';
-    return `
-<svg class="mscn-svg" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
-  <defs>
-    <radialGradient id="${gradId}" cx="42%" cy="40%" r="70%">
-      <stop offset="0%" stop-color="#fffdf3"/>
-      <stop offset="70%" stop-color="#fff0c2"/>
-      <stop offset="100%" stop-color="#ffd978"/>
-    </radialGradient>
-  </defs>
+  /** Appelle fn(Loby) dès que le composant est disponible. */
+  function whenLoby(fn) {
+    if (window.Loby) { fn(window.Loby); return; }
+    lobyWaiting.push(fn);
+    if (lobyLoading) return;
+    const href = state.opts.lobyHref || guessLobyHref();
+    if (!href) { log('loby.js introuvable : indiquez lobyHref'); return; }
+    lobyLoading = true;
+    const s = document.createElement('script');
+    s.src = href;
+    s.onload = () => { while (lobyWaiting.length) lobyWaiting.shift()(window.Loby); };
+    s.onerror = () => log('échec du chargement de', href);
+    document.head.appendChild(s);
+  }
 
-  <!-- Flamme -->
-  <g class="mscn-flame">
-    <path class="mscn-flame-out" d="M60 4 C68 13 72 21 66 29 C63 32 57 32 54 29 C48 21 52 13 60 4 Z"/>
-    <path class="mscn-flame-in"  d="M60 14 C64 19 65 23 62 27 C61 28 59 28 58 27 C55 23 56 19 60 14 Z"/>
-  </g>
+  /** Nom canonique d'une humeur (accepte les anciens noms), ou null. */
+  function moodName(mood) {
+    if (MOOD_ALIASES[mood]) mood = MOOD_ALIASES[mood];
+    return MOODS.indexOf(mood) !== -1 ? mood : null;
+  }
 
-  <!-- Corps : une goutte -->
-  <path class="mscn-body" fill="url(#${gradId})"
-        d="M60 30 C80 44 102 64 102 90 C102 115 83 132 60 132 C37 132 18 115 18 90 C18 64 40 44 60 30 Z"/>
-
-  <!-- Visage -->
-  <g class="mscn-face">
-    <g class="mscn-brows mscn-opt">
-      <path class="mscn-line" d="M37 77 L50 72"/>
-      <path class="mscn-line" d="M83 77 L70 72"/>
-    </g>
-
-    <g class="mscn-eyes">
-      <g class="mscn-eye"><ellipse cx="46" cy="88" rx="6.5" ry="8.5"/><circle class="mscn-glint" cx="48.5" cy="84.5" r="2.2"/></g>
-      <g class="mscn-eye"><ellipse cx="74" cy="88" rx="6.5" ry="8.5"/><circle class="mscn-glint" cx="76.5" cy="84.5" r="2.2"/></g>
-    </g>
-    <g class="mscn-eyes-happy mscn-opt">
-      <path class="mscn-line" d="M39 91 Q46 80 53 91"/>
-      <path class="mscn-line" d="M67 91 Q74 80 81 91"/>
-    </g>
-    <g class="mscn-eyes-closed mscn-opt">
-      <path class="mscn-line" d="M39 88 Q46 94 53 88"/>
-      <path class="mscn-line" d="M67 88 Q74 94 81 88"/>
-    </g>
-
-    <ellipse class="mscn-cheek" cx="35" cy="101" rx="6" ry="3.5"/>
-    <ellipse class="mscn-cheek" cx="85" cy="101" rx="6" ry="3.5"/>
-
-    <path    class="mscn-line mscn-mouth-smile"          d="M53 104 Q60 110 67 104"/>
-    <ellipse class="mscn-fill mscn-mouth-talk mscn-opt"  cx="60" cy="106" rx="5" ry="4.5"/>
-    <path    class="mscn-fill mscn-mouth-joy mscn-opt"   d="M51 102 Q60 117 69 102 Z"/>
-    <path    class="mscn-line mscn-mouth-worry mscn-opt" d="M53 108 Q60 103 67 108"/>
-    <path    class="mscn-line mscn-mouth-small mscn-opt" d="M56 106 Q60 108 64 106"/>
-  </g>
-
-  <!-- Effets d'humeur -->
-  <path class="mscn-sweat mscn-opt" d="M93 64 C96 69 97 72 94 74.5 C92 76 89.5 75 89.5 72 C89.5 70 91 67.5 93 64 Z"/>
-  <g class="mscn-dots mscn-opt">
-    <circle cx="92" cy="38" r="3"/><circle cx="102" cy="28" r="3.6"/><circle cx="113" cy="17" r="4.2"/>
-  </g>
-  <g class="mscn-zzz mscn-opt">
-    <text x="88" y="46">z</text><text x="98" y="32">z</text><text x="108" y="18">Z</text>
-  </g>
-  <g class="mscn-sparkles mscn-opt">
-    ${star(16, 44, 6)}${star(106, 50, 5)}${star(10, 104, 4)}${star(110, 110, 6)}
-  </g>
-</svg>`;
+  /** Mouvement réduit : préférence système OU choix de l'utilisateur. */
+  function syncMotion() {
+    if (state.loby) state.loby.configure({ reducedMotion: state.still ? true : 'auto' });
   }
 
   const CLOSE_ICON =
@@ -614,7 +593,7 @@
     root.innerHTML =
       '<button type="button" class="mscn-avatar" aria-expanded="false" aria-controls="mscn-bubble">' +
         '<span class="mscn-halo" aria-hidden="true"></span>' +
-        '<span class="mscn-figure">' + figureSVG() + '</span>' +
+        '<span class="mscn-figure"></span>' +
       '</button>' +
       '<div class="mscn-bubble" id="mscn-bubble" role="group">' +
         '<p class="mscn-text"></p>' +
@@ -637,6 +616,19 @@
     (host || document.body).appendChild(root);
 
     bindEvents();
+
+    // Le personnage : Loby, non interactif ici (c'est le bouton-avatar qui
+    // reçoit le clic, le clavier et le glisser ; on lui transmet les réactions).
+    whenLoby((Loby) => {
+      if (state.root !== root) return;
+      state.loby = Loby.create(root.querySelector('.mscn-figure'), {
+        state: state.mood,
+        interactive: false,
+        sketch: state.opts.sketch,
+        reducedMotion: state.still ? true : 'auto',
+      });
+      if (!state.asleep) state.loby.enter();
+    });
 
     ensureCSS().then(() => {
       if (state.root === root) root.style.visibility = '';
@@ -669,7 +661,7 @@
     if (state.root.classList.contains('mscn--floating') && state.opts.draggable) setupDrag();
   }
 
-  /* --- Déplacement : glisser Nour, elle s'aimante au coin le plus proche --- */
+  /* --- Déplacement : glisser Loby, elle s'aimante au coin le plus proche --- */
   function setupDrag() {
     const avatar = state.avatar;
     listen(avatar, 'pointerdown', (e) => {
@@ -743,6 +735,7 @@
   function setStill(still) {
     state.still = !!still;
     if (state.root) state.root.classList.toggle('mscn--still', state.still);
+    syncMotion();
     savePref('still', state.still);
     emit('motion', { reduced: state.still });
     return api;
@@ -765,58 +758,40 @@
   }
 
   /* =====================================================================
-     7. Humeurs et clignement
+     7. Humeurs
+     ---------------------------------------------------------------------
+     Une humeur = une des 12 expressions de Loby. Clignements, regard,
+     respiration et transitions sont gérés par le personnage lui-même.
      ===================================================================== */
-  function setMood(mood) {
-    if (MOODS.indexOf(mood) === -1) {
-      log('humeur inconnue ignorée :', mood);
+  function setMood(input) {
+    const mood = moodName(input);
+    if (!mood) {
+      log('humeur inconnue ignorée :', input);
       return api;
     }
     if (!state.root) { state.opts.mood = mood; return api; }
 
     const previous = state.mood;
-    if (previous === mood && state.root.hasAttribute('data-mood')) {
-      // Même humeur : rien à faire… sauf la joie, dont on rejoue le saut
-      // (un deuxième « bravo » doit refaire sauter Nour). Le reflow forcé
-      // est coûteux : on le réserve à ce seul cas.
-      if (mood !== 'happy') return api;
-      state.root.removeAttribute('data-mood');
-      void state.root.offsetWidth;
-    }
+    clearTimeout(state.followTimer);
     state.mood = mood;
+    if (previous !== mood) state.moodAt = Date.now();
     state.root.setAttribute('data-mood', mood);
-    scheduleBlink();
+    // Même humeur : Loby rejoue elle-même les expressions « événement »
+    // (un deuxième « bravo » doit se voir), sinon elle ne bouge pas.
+    if (state.loby) state.loby.set(mood, { keepPoint: true });
+
+    const follow = MOOD_FOLLOW[mood];
+    if (follow && !state.asleep) {
+      state.followTimer = setTimeout(() => { if (state.mood === mood) setMood(follow[0]); }, follow[1]);
+    }
     if (previous !== mood) emit('mood', { mood, previous });
     return api;
   }
 
-  /** Humeur « au repos » : endormie, ou simplement idle. */
+  /** Humeur « au repos » : endormie, ou simplement calme. */
   function restMood() {
     clearTimeout(state.moodTimer);
-    setMood(state.asleep ? 'sleep' : 'idle');
-  }
-
-  /** Clignement à intervalle aléatoire (plus vivant qu'une boucle CSS fixe). */
-  function scheduleBlink() {
-    clearTimeout(state.blinkTimer);
-    if (!state.root) return;
-    const delay = 2500 + Math.random() * 4000;
-    state.blinkTimer = setTimeout(() => {
-      const canBlink = !state.reducedMotion && !state.still && !document.hidden &&
-        (state.mood === 'idle' || state.mood === 'talk' || state.mood === 'think' || state.mood === 'worried');
-      if (canBlink) {
-        blinkOnce();
-        // Un double clignement de temps en temps.
-        if (Math.random() < 0.2) setTimeout(blinkOnce, 260);
-      }
-      scheduleBlink();
-    }, delay);
-  }
-
-  function blinkOnce() {
-    if (!state.root) return;
-    state.root.classList.add('is-blinking');
-    setTimeout(() => state.root && state.root.classList.remove('is-blinking'), 140);
+    setMood(state.asleep ? 'sleeping' : 'calm');
   }
 
   /* =====================================================================
@@ -858,7 +833,7 @@
   }
 
   /**
-   * Le gouverneur anti-Clippy : Nour a-t-elle le droit de parler ?
+   * Le gouverneur anti-Clippy : Loby a-t-elle le droit de parler ?
    * Renvoie true, ou { reason, wait? } expliquant le refus.
    */
   function gate(msg) {
@@ -874,7 +849,7 @@
   }
 
   /**
-   * Fait parler Nour. Renvoie true si le message est affiché (ou mis en
+   * Fait parler Loby. Renvoie true si le message est affiché (ou mis en
    * file d'attente), false s'il a été refusé par le gouverneur.
    */
   function say(input, options) {
@@ -970,12 +945,19 @@
       }, 30);
     }
 
-    // Humeur : celle demandée, sinon « parle » le temps de dire la phrase.
-    if (msg.mood && MOODS.indexOf(msg.mood) !== -1) {
-      setMood(msg.mood);
+    // Humeur : celle demandée, sinon « serviable » le temps de dire la phrase.
+    const mood = moodName(msg.mood);
+    if (mood) {
+      setMood(mood);
     } else {
-      setMood('talk');
-      state.moodTimer = setTimeout(restMood, Math.min(3000, 600 + text.length * 40));
+      setMood('helpful');
+      state.moodTimer = setTimeout(restMood, Math.min(3200, 900 + text.length * 40));
+    }
+    // Loby regarde (et, si elle aide, montre du doigt) l'élément concerné.
+    const about = msg.field || (msg.tourStep && state.spotlight) || null;
+    if (state.loby && about && about.nodeType === 1 && document.contains(about)) {
+      if (state.mood === 'helpful') setTimeout(() => state.loby && state.current === msg && state.loby.point(about), 60);
+      else state.loby.lookAt(about, 3000);
     }
 
     msg._duration = readingTime(msg, text);
@@ -1030,7 +1012,7 @@
      ===================================================================== */
   const TEXT_TYPES = ['text', 'email', 'password', 'search', 'tel', 'url', 'number', 'date', 'datetime-local', 'month', 'week', 'time'];
 
-  /** Nour ne s'occupe jamais d'elle-même ni des zones marquées data-mascotte-ignore. */
+  /** Loby ne s'occupe jamais d'elle-même ni des zones marquées data-mascotte-ignore. */
   function ignored(el) {
     return !el || el.nodeType !== 1 || (state.root && state.root.contains(el)) ||
       !!(el.closest && el.closest('[data-mascotte-ignore]'));
@@ -1168,7 +1150,8 @@
 
   /** Réaction silencieuse : une expression, sans bulle (pas de bavardage). */
   function react(mood, ms) {
-    if (!state.root || state.asleep || MOODS.indexOf(mood) === -1) return api;
+    mood = moodName(mood);
+    if (!state.root || state.asleep || !mood) return api;
     setMood(mood);
     clearTimeout(state.moodTimer);
     state.moodTimer = setTimeout(() => {
@@ -1205,6 +1188,36 @@
     if (detectorOn('success')) setupSuccess();
     if (detectorOn('tips')) setupTips();
     if (detectorOn('firstVisit')) setupFirstVisit();
+    if (detectorOn('inactivity')) setupInactivity();
+  }
+
+  /* --- 10.0 Inactivité : personne ne bouge → Loby bâille (sans rien dire) ---
+     Elle reprend son calme au premier geste. Jamais pendant un message,
+     une visite guidée, ni quand elle dort. */
+  function setupInactivity() {
+    if (!(state.opts.tiredDelay > 0)) return;
+    let last = 0;
+    const arm = () => {
+      clearTimeout(state.tiredTimer);
+      state.tiredTimer = setTimeout(() => {
+        if (state.asleep || state.current || state.tour || document.hidden) { arm(); return; }
+        setMood('tired');
+        signal('inactivity', {});
+      }, state.opts.tiredDelay);
+    };
+    const activity = () => {
+      // (petit délai de grâce : le geste qui la fatigue ne la réveille pas aussitôt)
+      if (state.mood === 'tired' && !state.asleep && Date.now() - state.moodAt > 1500) restMood();
+      const t = Date.now();
+      if (t - last < 1000) return; // inutile de réarmer à chaque pixel
+      last = t;
+      arm();
+    };
+    ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach((type) => {
+      listen(window, type, activity, { passive: true, capture: true });
+    });
+    arm();
+    state.cleanup.push(() => clearTimeout(state.tiredTimer));
   }
 
   /* --- 10.1 Hésitation : focus dans un champ, aucune saisie pendant idleDelay --- */
@@ -1272,7 +1285,7 @@
       if (el.validity && el.validity.valid && !diagnose(el, false)) {
         state.errorFields.delete(el);
         if (state.current && state.current.field === el) hide('fixed');
-        react('happy', 1400);
+        react('happy', 1600);
         emit('signal', { name: 'input-fixed', ctx: { field: el } });
       }
     }, true);
@@ -1411,21 +1424,23 @@
       id: 'form-idle',
       on: 'form-idle',
       priority: 'normal',
-      mood: 'think',
+      mood: 'curious',        // penche la tête… puis réfléchit avec vous (MOOD_FOLLOW)
+      fallbackMood: 'curious',
       when: (ctx) => ctx.empty || !!ctx.problem,
       say: (ctx) => {
         const label = iso(ctx.label);
-        if (ctx.hint) return fmt('idleHint', { label, hint: ctx.hint });
-        if (ctx.example) return fmt('idleExample', { label, example: iso(ctx.example) });
-        return fmt('idleGeneric', { label });
+        const text = ctx.hint ? fmt('idleHint', { label, hint: ctx.hint })
+          : ctx.example ? fmt('idleExample', { label, example: iso(ctx.example) })
+          : fmt('idleGeneric', { label });
+        return { text, field: ctx.field };
       },
     },
     {
       id: 'invalid-input',
       on: 'invalid-input',
       priority: 'high',
-      mood: 'worried',
-      fallbackMood: 'worried',
+      mood: 'surprised',      // sursaute… puis cherche la solution (MOOD_FOLLOW)
+      fallbackMood: 'surprised',
       say: (ctx) => {
         const p = ctx.problem;
         const label = iso(ctx.label);
@@ -1455,21 +1470,21 @@
               field.dispatchEvent(new Event('input', { bubbles: true }));
               field.dispatchEvent(new Event('change', { bubbles: true }));
               focusField(field);
-              react('happy', 1400);
+              react('proud', 1800);
             },
           });
         } else if (document.activeElement !== field) {
           actions.push({ label: fmt('goToField'), primary: true, onClick: () => focusField(field) });
         }
-        return { text, actions, field, mood: p.kind === 'email-typo' ? 'think' : 'worried' };
+        return { text, actions, field, mood: p.kind === 'email-typo' ? 'thinking' : 'surprised' };
       },
     },
     {
       id: 'rage-click',
       on: 'rage-click',
       priority: 'high',
-      mood: 'worried',
-      fallbackMood: 'worried',
+      mood: 'surprised',
+      fallbackMood: 'surprised',
       once: false,
       say: (ctx) => {
         if (ctx.disabled) {
@@ -1485,7 +1500,7 @@
       id: 'section-tip',
       on: 'section-enter',
       priority: 'low',
-      mood: 'talk',
+      mood: 'helpful',
       // Pas d'astuce avant l'accueil : la présentation passe en premier.
       when: (ctx) => !state.welcomePending && Object.keys(ctx.tip || {}).length > 0,
       say: (ctx) => ctx.tip,
@@ -1494,8 +1509,8 @@
       id: 'success',
       on: 'success',
       priority: 'high',
-      mood: 'happy',
-      fallbackMood: 'happy',
+      mood: 'excited',      // explose de joie, puis se pose, fière (MOOD_FOLLOW)
+      fallbackMood: 'excited',
       once: false,
       muteable: false,
       say: (ctx) => ({ text: ctx.message || fmt('success'), duration: 4000 }),
@@ -1545,7 +1560,7 @@
     return api;
   }
 
-  /** Nour apprend à se taire : 2 rejets explicites d'une même règle = silence. */
+  /** Loby apprend à se taire : 2 rejets explicites d'une même règle = silence. */
   function countDismiss(id) {
     const dismissed = Object.assign({}, state.prefs.dismissed);
     dismissed[id] = (dismissed[id] || 0) + 1;
@@ -1611,6 +1626,8 @@
       say(t('wakeMsg'), { source: 'user', mood: 'happy' });
       return;
     }
+    // Une petite réaction de Loby à chaque clic (rebond, mèche, cœur).
+    if (state.loby) state.loby.poke();
     if (state.current) { hide('close'); return; }
     openHelp();
   }
@@ -1629,7 +1646,7 @@
     say(normalize(msg, { source: 'user' }));
   }
 
-  /** Ce que Nour sait de la situation, transmis aux règles et à onHelp. */
+  /** Ce que Loby sait de la situation, transmis aux règles et à onHelp. */
   function contextSnapshot() {
     const form = state.lastForm && document.contains(state.lastForm) ? state.lastForm : null;
     return {
@@ -1651,7 +1668,7 @@
     if (fields.length) {
       return {
         text: fields.length === 1 ? fmt('helpErrors1') : fmt('helpErrorsN', { count: fields.length }),
-        mood: 'think',
+        mood: 'thinking',
         actions: [{ label: fmt('showMe'), primary: true, onClick: () => focusField(fields[0]) }].concat(base),
       };
     }
@@ -1742,7 +1759,7 @@
       ], current, (v) => setPosition(v), 'mscn-grid'));
     }
 
-    // Ce que Nour a appris à taire.
+    // Ce que Loby a appris à taire.
     const muted = state.rules.filter((r) => isMuted(r.id));
     const fs = make('fieldset', { class: 'mscn-field' });
     fs.appendChild(make('legend', null, t('mutedRules')));
@@ -1828,7 +1845,7 @@
     state.tour = null;
     savePref('toured', true);
     emit('tour-end', { completed: !!completed });
-    if (completed) react('happy', 1600);
+    if (completed) react('proud', 2200);
   }
 
   function sleep() {
@@ -1888,7 +1905,7 @@
 
   /** Oublie toutes les préférences de l'utilisateur. */
   /**
-   * Oublie tout ce que l'utilisateur a choisi ou appris à Nour,
+   * Oublie tout ce que l'utilisateur a choisi ou appris à Loby,
    * et revient à la configuration du site.
    */
   function resetAll() {
@@ -1904,6 +1921,7 @@
     if (state.root) {
       state.root.setAttribute('data-theme', state.opts.theme);
       state.root.classList.remove('mscn--still');
+      syncMotion();
       state.root.setAttribute('data-pos', state.pos);
       ['inset', 'left', 'top', 'right', 'bottom'].forEach((p) => { state.root.style[p] = ''; });
     }
@@ -1945,8 +1963,8 @@
       state.reducedMotion = reduce;
     });
 
-    if (state.asleep) setMood('sleep');
-    else setMood(MOODS.indexOf(state.opts.mood) !== -1 ? state.opts.mood : 'idle');
+    if (state.asleep) setMood('sleeping');
+    else setMood(moodName(state.opts.mood) || 'calm');
 
     setupRules();
     setupDetectors();
@@ -1976,7 +1994,7 @@
   }
 
   function destroy() {
-    [state.blinkTimer, state.hideTimer, state.moodTimer, state.announceTimer, state.nextTimer,
+    [state.followTimer, state.tiredTimer, state.hideTimer, state.moodTimer, state.announceTimer, state.nextTimer,
       state.idleTimer, state.invalidTimer].forEach(clearTimeout);
     state.errorFields.clear();
     state.invalidBatch = [];
@@ -1986,8 +2004,9 @@
     if (state.root && state.root.parentNode) state.root.parentNode.removeChild(state.root);
     Object.assign(state, {
       root: null, avatar: null, bubble: null, textEl: null, actionsEl: null, closeBtn: null, srEl: null,
-      current: null, queue: [], ready: false, mood: 'idle', hovering: false,
+      current: null, queue: [], ready: false, mood: 'calm', hovering: false,
     });
+    if (state.loby) { state.loby.destroy(); state.loby = null; }
     emit('destroy');
     return api;
   }
@@ -2046,27 +2065,42 @@
     off,
     art,
     get element() { return state.root; },
+    get loby() { return state.loby; },   // le personnage (poke, point, lookAt, flash…)
   };
 
   /**
-   * Illustration statique de Nour (décorative, aria-hidden), pour un
-   * écran vide, une page d'accueil, une galerie… Elle suit le thème de
-   * la mascotte mais ne parle jamais.
+   * Illustration de Loby (décorative, aria-hidden), pour un écran vide,
+   * une page d'accueil, une galerie… Elle s'anime mais ne parle jamais.
    *   const fig = Mascotte.art('happy', { size: '120px' });
-   *   fig.setAttribute('data-mood', 'sleep'); // changer d'humeur
+   *   fig.setAttribute('data-mood', 'sleeping'); // changer d'expression
+   * Options : size, theme, track (suivre le pointeur, défaut true), sketch.
    */
-  let artCount = 0;
   function art(mood, options) {
     options = options || {};
     if (!state.ready) ensureCSS();
     const wrap = document.createElement('span');
     wrap.className = 'mscn mscn--art';
     wrap.setAttribute('aria-hidden', 'true');
-    wrap.setAttribute('data-mood', MOODS.indexOf(mood) !== -1 ? mood : 'idle');
+    wrap.setAttribute('data-mood', moodName(mood) || 'calm');
     wrap.setAttribute('data-theme', options.theme || state.opts.theme || 'auto');
     if (options.size) wrap.style.setProperty('--mscn-size', options.size);
-    wrap.innerHTML = '<span class="mscn-halo"></span><span class="mscn-figure">' +
-      figureSVG('mscn-g-art-' + (++artCount)) + '</span>';
+    wrap.innerHTML = '<span class="mscn-figure"></span>';
+    whenLoby((Loby) => {
+      const loby = Loby.create(wrap.firstChild, {
+        state: moodName(wrap.getAttribute('data-mood')) || 'calm',
+        interactive: false,
+        fidget: false,
+        track: options.track !== false,
+        sketch: options.sketch || 'none',
+        reducedMotion: state.still ? true : 'auto',
+      });
+      wrap.loby = loby;
+      // L'API historique change l'expression par l'attribut data-mood.
+      new MutationObserver(() => {
+        const m = moodName(wrap.getAttribute('data-mood'));
+        if (m) loby.set(m);
+      }).observe(wrap, { attributes: true, attributeFilter: ['data-mood'] });
+    });
     return wrap;
   }
 
@@ -2075,7 +2109,7 @@
   /* =====================================================================
      15. Initialisation automatique
      ---------------------------------------------------------------------
-     Par défaut, Nour démarre toute seule avec les attributs data-* du
+     Par défaut, Loby démarre toute seule avec les attributs data-* du
      <script> (data-lang, data-level, data-theme, data-cooldown…).
      Ajoutez data-auto="false" pour l'initialiser vous-même avec
      Mascotte.init({...}). Un appel explicite à init() est prioritaire.

@@ -1,9 +1,9 @@
 /* =====================================================================
-   Page de démonstration de Nour
+   Page de démonstration de Loby
    ---------------------------------------------------------------------
-   Direction : « une veilleuse dans la nuit ». Le héros est une nuit
-   indigo éclairée par la lampe ; le reste est un papier bleu pâle,
-   calme. Une seule audace : la lumière de Nour.
+   Direction : « le carnet de croquis de Code Lab, la nuit ». Le héros
+   est une nuit prune où Loby se réveille dans un halo lavande ; le reste
+   est un papier crème, calme, aux tons pastel de son écharpe.
    Police unique : Readex Pro (latin + arabe, lignée Lexend, conçue
    pour la lisibilité), hébergée localement.
    Propriétés logiques partout : la page s'inverse en arabe (RTL).
@@ -27,22 +27,22 @@
 
 /* ---------- Jetons ---------- */
 :root {
-  --paper: #eef1f8;
-  --surface: #ffffff;
-  --ink: #1b1e3a;
-  --muted: #545a7a;
-  --line: #d5d9e8;
-  --field-border: #8a90b0;   /* 3.1:1 sur blanc : limite de champ visible */
-  --accent: #4338ca;
+  --paper: #f7f1ea;          /* papier crème, comme une planche de croquis */
+  --surface: #fffdfa;
+  --ink: #2a2233;
+  --muted: #5d5468;
+  --line: #e6dccf;
+  --field-border: #8f8399;   /* ≥ 3:1 sur blanc : limite de champ visible */
+  --accent: #6a4bc4;         /* le violet de l'écharpe, assombri pour le contraste (6.4:1) */
   --on-accent: #ffffff;
-  --night: #171b3b;          /* le héros : la nuit */
-  --night-ink: #eceefb;
-  --night-muted: #b8bee0;
-  --lamp: #ffc94d;           /* la lumière de Nour, utilisée avec parcimonie */
+  --night: #241b38;          /* le héros : une nuit prune */
+  --night-ink: #f4effb;
+  --night-muted: #cbbfe0;
+  --lamp: #c8b4ff;           /* le halo lavande de Loby, utilisé avec parcimonie */
   --success: #15803d;
   --danger: #b42318;
-  --code-bg: #0e1130;
-  --code-ink: #e9ebf8;
+  --code-bg: #1c1530;
+  --code-ink: #efe9f8;
 
   --font: "Readex Pro", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
@@ -63,34 +63,34 @@
 
 /* Thème sombre : choix explicite, ou système si aucun choix. */
 :root[data-theme="dark"] {
-  --paper: #0f1229;
-  --surface: #171b3b;
-  --ink: #e9ebf8;
-  --muted: #a9afcf;
-  --line: #2c3158;
-  --field-border: #6e76a6;
-  --accent: #a5b4fc;
-  --on-accent: #1b1e3a;
-  --night: #0b0e22;
+  --paper: #15111d;
+  --surface: #201a2d;
+  --ink: #f1ecf7;
+  --muted: #b9aecb;
+  --line: #362c48;
+  --field-border: #7d6f93;
+  --accent: #c4b0ff;
+  --on-accent: #241b38;
+  --night: #0f0b17;
   --success: #4ade80;
   --danger: #fca5a5;
-  --code-bg: #0b0e22;
+  --code-bg: #0f0b17;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1229;
-    --surface: #171b3b;
-    --ink: #e9ebf8;
-    --muted: #a9afcf;
-    --line: #2c3158;
-    --field-border: #6e76a6;
-    --accent: #a5b4fc;
-    --on-accent: #1b1e3a;
-    --night: #0b0e22;
+    --paper: #15111d;
+    --surface: #201a2d;
+    --ink: #f1ecf7;
+    --muted: #b9aecb;
+    --line: #362c48;
+    --field-border: #7d6f93;
+    --accent: #c4b0ff;
+    --on-accent: #241b38;
+    --night: #0f0b17;
     --success: #4ade80;
     --danger: #fca5a5;
-    --code-bg: #0b0e22;
+    --code-bg: #0f0b17;
     color-scheme: dark;
   }
 }
@@ -195,7 +195,19 @@ main:focus { outline: none; }
   font-weight: 700;
   text-decoration: none;
 }
-.brand-flame { inline-size: 18px; block-size: 24px; fill: var(--lamp); }
+.brand-loby { inline-size: 30px; block-size: 30px; overflow: visible; }
+.brand-loby .b-body { fill: #fff7ee; stroke: var(--night); stroke-width: 1.6; }
+.brand-loby .b-eye { fill: var(--night); }
+.brand-loby .b-cow { fill: none; stroke: #fff7ee; stroke-width: 1.7; stroke-linecap: round; }
+.brand-loby .b-scarf { fill: none; stroke: #8a6bd1; stroke-width: 3.2; stroke-linecap: round; }
+.hero-sign {
+  margin: 0 0 14px;
+  color: var(--lamp);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.foot-sign { color: var(--lamp); font-weight: 600; }
 .nav {
   order: 3;
   display: flex;
@@ -287,15 +299,16 @@ main:focus { outline: none; }
   inline-size: min(560px, 140%);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 201, 77, 0.38), rgba(255, 201, 77, 0.1) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(200, 180, 255, 0.42), rgba(255, 214, 170, 0.1) 58%, transparent);
   pointer-events: none;
   opacity: 0;
   transform: scale(0.6);
   transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hero.is-lit .hero-art::before { opacity: 1; transform: none; }
-.hero-art .mscn--art { --mscn-size: clamp(130px, 22vw, 240px); }
-.hero-art .mscn-halo { display: none; } /* le halo de la page remplace celui du dessin */
+.hero-art .mscn--art { --mscn-size: clamp(150px, 24vw, 280px); }
+/* Sur la nuit, l'ombre portée de Loby devient une lueur douce. */
+.hero-art .loby { --lb-shadow: rgba(200, 180, 255, 0.22); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-art::before { transition: none; }
@@ -357,7 +370,7 @@ main:focus { outline: none; }
 .moods-title { margin-block-start: 64px; }
 .moods {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 24px 12px;
   margin: 24px 0 0;
   padding: 0;
@@ -371,13 +384,14 @@ main:focus { outline: none; }
   font-size: var(--t-small);
   text-align: center;
 }
-.moods .mscn--art { --mscn-size: 64px; }
+.moods .mscn--art { --mscn-size: 96px; }
+.moods-note { margin-block-start: 16px; color: var(--muted); font-size: var(--t-small); text-align: center; }
 /* Galerie hors écran : animations en pause (les SVG s'animent sur le fil principal). */
 .is-paused .mscn--art,
 .is-paused .mscn--art * { animation-play-state: paused !important; }
 @media (min-width: 760px) {
   .moods { grid-template-columns: repeat(6, 1fr); }
-  .moods .mscn--art { --mscn-size: 76px; }
+  .moods .mscn--art { --mscn-size: 124px; }
 }
 
 /* ---------- Essayer ---------- */
@@ -431,7 +445,7 @@ main:focus { outline: none; }
 .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-block-start: 20px; }
 .form-result { margin-block-start: 14px; color: var(--success); font-weight: 600; min-block-size: 1.6em; }
 
-/* Colonne « ce que Nour remarque » */
+/* Colonne « ce que Loby remarque » */
 .watch h3 { font-size: 1.125rem; }
 .watch h3 + * { margin-block-start: 12px; }
 .checklist { margin: 0 0 36px; padding: 0; list-style: none; }
@@ -595,7 +609,7 @@ main:focus { outline: none; }
 
 /* ---------- Pied de page ---------- */
 .foot {
-  /* Marge basse généreuse : Nour ne masque jamais la dernière ligne. */
+  /* Marge basse généreuse : Loby ne masque jamais la dernière ligne. */
   padding-block: 40px calc(120px + env(safe-area-inset-bottom));
   background: var(--night);
   color: var(--night-muted);

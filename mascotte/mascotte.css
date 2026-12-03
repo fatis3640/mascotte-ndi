@@ -1,5 +1,6 @@
 /* =====================================================================
-   Mascotte « Nour » — feuille de style
+   Mascotte « Loby » — feuille de style du moteur (bulle, réglages, placement)
+   Le personnage lui-même est dans loby.css.
    ---------------------------------------------------------------------
    - Tout est préfixé .mscn pour ne jamais « fuir » dans le site hôte.
    - Couleurs et taille pilotées par des variables CSS (--mscn-*),
@@ -12,25 +13,17 @@
 
 /* ---------- 1. Jetons de design ------------------------------------ */
 .mscn {
-  --mscn-size: 72px;                       /* largeur du personnage   */
-  --mscn-ink: #2b2540;                     /* yeux, bouche            */
-  --mscn-outline: #b7791f;                 /* contour (≥ 3:1 sur blanc) */
-  --mscn-flame-out: #ff9f43;
-  --mscn-flame-in: #ffe7a3;
-  --mscn-cheek: #ff8fa3;
-  --mscn-sweat: #3b82f6;
-  --mscn-spark: #f59e0b;
-  --mscn-fx: #4338ca;                      /* points « … », « zzz »    */
-  --mscn-focus: #4338ca;                   /* anneau de focus          */
-  --mscn-halo: rgba(129, 140, 248, 0.55);  /* lueur (change par humeur) */
+  --mscn-size: 92px;                       /* largeur du personnage   */
+  --mscn-focus: #6a4bc4;                   /* anneau de focus          */
+  --mscn-halo: rgba(186, 164, 245, 0.4);   /* lueur (change par humeur) */
 
   /* Bulle — contrastes vérifiés WCAG AA */
   --mscn-surface: #ffffff;
-  --mscn-text: #1e1b2e;                    /* 16.8:1 sur blanc */
-  --mscn-border: #dcdaea;
-  --mscn-accent: #4338ca;                  /* 7.9:1 sur blanc */
+  --mscn-text: #2a2233;                    /* 15:1 sur blanc */
+  --mscn-border: #e6dccf;
+  --mscn-accent: #6a4bc4;                  /* violet de l'écharpe : 6.4:1 sur blanc */
   --mscn-on-accent: #ffffff;
-  --mscn-hover: #eef0ff;
+  --mscn-hover: #f3eefe;
   --mscn-shadow: 0 10px 30px rgba(30, 27, 46, 0.18), 0 2px 6px rgba(30, 27, 46, 0.08);
   --mscn-bubble-width: 320px;
 
@@ -45,37 +38,41 @@
 
 /* Thème sombre : explicite, ou automatique selon le système. */
 .mscn[data-theme="dark"] {
-  --mscn-fx: #c7d2fe;
-  --mscn-focus: #a5b4fc;
-  --mscn-halo: rgba(129, 140, 248, 0.45);
-  --mscn-surface: #1f1d2b;
+  --mscn-focus: #c4b0ff;
+  --mscn-halo: rgba(186, 164, 245, 0.3);
+  --mscn-surface: #221b30;
   --mscn-text: #f3f2fa;                    /* 14.9:1 sur la surface */
-  --mscn-border: #3a3750;
-  --mscn-accent: #a5b4fc;                  /* 8.3:1 sur la surface */
-  --mscn-on-accent: #1e1b2e;
-  --mscn-hover: #2c2940;
+  --mscn-border: #3b3050;
+  --mscn-accent: #c4b0ff;                  /* 8.6:1 sur la surface */
+  --mscn-on-accent: #241b38;
+  --mscn-hover: #2e2541;
   --mscn-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 @media (prefers-color-scheme: dark) {
   .mscn[data-theme="auto"] {
-    --mscn-fx: #c7d2fe;
-    --mscn-focus: #a5b4fc;
-    --mscn-halo: rgba(129, 140, 248, 0.45);
-    --mscn-surface: #1f1d2b;
+    --mscn-focus: #c4b0ff;
+    --mscn-halo: rgba(186, 164, 245, 0.3);
+    --mscn-surface: #221b30;
     --mscn-text: #f3f2fa;
-    --mscn-border: #3a3750;
-    --mscn-accent: #a5b4fc;
-    --mscn-on-accent: #1e1b2e;
-    --mscn-hover: #2c2940;
+    --mscn-border: #3b3050;
+    --mscn-accent: #c4b0ff;
+    --mscn-on-accent: #241b38;
+    --mscn-hover: #2e2541;
     --mscn-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   }
 }
 
-/* La lueur prend la couleur de l'humeur. */
-.mscn[data-mood="think"]   { --mscn-halo: rgba(56, 189, 248, 0.45); }
-.mscn[data-mood="happy"]   { --mscn-halo: rgba(251, 191, 36, 0.55); }
-.mscn[data-mood="worried"] { --mscn-halo: rgba(249, 115, 22, 0.5); }
-.mscn[data-mood="sleep"]   { --mscn-halo: rgba(129, 140, 248, 0.18); }
+/* La lueur prend (discrètement) la couleur de l'humeur. */
+.mscn[data-mood="thinking"],
+.mscn[data-mood="curious"]   { --mscn-halo: rgba(125, 196, 240, 0.38); }
+.mscn[data-mood="happy"],
+.mscn[data-mood="excited"],
+.mscn[data-mood="proud"]     { --mscn-halo: rgba(250, 205, 110, 0.45); }
+.mscn[data-mood="surprised"] { --mscn-halo: rgba(248, 160, 120, 0.4); }
+.mscn[data-mood="shy"],
+.mscn[data-mood="hopeful"]   { --mscn-halo: rgba(246, 165, 168, 0.4); }
+.mscn[data-mood="tired"],
+.mscn[data-mood="sleeping"]  { --mscn-halo: rgba(186, 164, 245, 0.16); }
 
 /* ---------- 2. Placement ------------------------------------------- */
 /* Flottante : coin bas-fin (bas-droite en LTR, bas-gauche en RTL),
@@ -116,13 +113,8 @@
   position: relative;
   display: inline-block;
   inline-size: var(--mscn-size);
-  block-size: calc(var(--mscn-size) * 140 / 120);
+  block-size: calc(var(--mscn-size) * 224 / 200);
   vertical-align: middle;
-}
-.mscn--art .mscn-eye { animation: mscn-blink 5.5s infinite; }
-@keyframes mscn-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96%           { transform: scaleY(0.1); }
 }
 
 /* ---------- 3. Bouton-avatar ---------------------------------------- */
@@ -130,7 +122,7 @@
   position: relative;
   display: block;
   inline-size: var(--mscn-size);
-  block-size: calc(var(--mscn-size) * 140 / 120);
+  block-size: calc(var(--mscn-size) * 224 / 200);
   min-inline-size: 44px;                    /* cible tactile minimale */
   min-block-size: 44px;
   margin: 0;
@@ -168,120 +160,10 @@
   block-size: 100%;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+/* Loby remplit la place réservée par l'avatar. */
+.mscn-figure .loby { --loby-size: 100%; display: block; }
 
-.mscn-svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-  transform-origin: 50% 95%;
-  animation: mscn-breathe 4s ease-in-out infinite;
-}
-
-/* ---------- 4. Parties du personnage -------------------------------- */
-.mscn-body { stroke: var(--mscn-outline); stroke-width: 2; }
-
-.mscn-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mscn-flicker 2.6s ease-in-out infinite;
-  transition: opacity 0.4s ease;
-}
-.mscn-flame-out { fill: var(--mscn-flame-out); }
-.mscn-flame-in  { fill: var(--mscn-flame-in); }
-
-.mscn-eyes { transition: transform 0.35s ease, opacity 0.2s ease; }
-.mscn-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.09s ease;
-}
-.mscn-eye ellipse { fill: var(--mscn-ink); }
-.mscn-glint { fill: #fff; }
-.mscn.is-blinking .mscn-eye { transform: scaleY(0.1); }
-
-.mscn-line {
-  fill: none;
-  stroke: var(--mscn-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.mscn-fill  { fill: var(--mscn-ink); }
-.mscn-cheek { fill: var(--mscn-cheek); opacity: 0.55; }
-.mscn-sweat { fill: var(--mscn-sweat); }
-.mscn-sparkles path { fill: var(--mscn-spark); }
-.mscn-dots circle,
-.mscn-zzz text { fill: var(--mscn-fx); }
-.mscn-zzz text { font: 700 14px system-ui, sans-serif; }
-
-/* Éléments optionnels : invisibles hors de leur humeur. */
-.mscn-opt { opacity: 0; transition: opacity 0.25s ease; }
-
-/* Toutes les petites pièces animées tournent autour de leur centre. */
-.mscn-mouth-talk,
-.mscn-dots circle,
-.mscn-sparkles path,
-.mscn-zzz text,
-.mscn-sweat {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* ---------- 5. Humeurs ---------------------------------------------- */
-
-/* --- parle --- */
-.mscn[data-mood="talk"] .mscn-mouth-smile { opacity: 0; }
-.mscn[data-mood="talk"] .mscn-mouth-talk {
-  opacity: 1;
-  animation: mscn-talk 0.22s ease-in-out infinite alternate;
-}
-
-/* --- réfléchit --- */
-.mscn[data-mood="think"] .mscn-mouth-smile { opacity: 0; }
-.mscn[data-mood="think"] .mscn-mouth-small { opacity: 1; }
-.mscn[data-mood="think"] .mscn-eyes { transform: translate(3px, -4px); }
-.mscn[data-mood="think"] .mscn-dots { opacity: 1; }
-.mscn[data-mood="think"] .mscn-dots circle { animation: mscn-dot 1.2s ease-in-out infinite; }
-.mscn[data-mood="think"] .mscn-dots circle:nth-child(2) { animation-delay: 0.2s; }
-.mscn[data-mood="think"] .mscn-dots circle:nth-child(3) { animation-delay: 0.4s; }
-
-/* --- content --- */
-.mscn[data-mood="happy"] .mscn-eyes,
-.mscn[data-mood="happy"] .mscn-mouth-smile { opacity: 0; }
-.mscn[data-mood="happy"] .mscn-eyes-happy,
-.mscn[data-mood="happy"] .mscn-mouth-joy,
-.mscn[data-mood="happy"] .mscn-sparkles { opacity: 1; }
-.mscn[data-mood="happy"] .mscn-figure { animation: mscn-hop 0.8s ease-in-out 2; }
-.mscn[data-mood="happy"] .mscn-sparkles path { animation: mscn-twinkle 1.4s ease-in-out infinite; }
-.mscn[data-mood="happy"] .mscn-sparkles path:nth-child(2) { animation-delay: 0.35s; }
-.mscn[data-mood="happy"] .mscn-sparkles path:nth-child(3) { animation-delay: 0.7s; }
-.mscn[data-mood="happy"] .mscn-sparkles path:nth-child(4) { animation-delay: 1.05s; }
-
-/* --- inquiet --- */
-.mscn[data-mood="worried"] .mscn-mouth-smile { opacity: 0; }
-.mscn[data-mood="worried"] .mscn-brows,
-.mscn[data-mood="worried"] .mscn-mouth-worry { opacity: 1; }
-.mscn[data-mood="worried"] .mscn-sweat {
-  opacity: 1;
-  animation: mscn-sweat 1.8s ease-in infinite;
-}
-
-/* --- dort --- */
-.mscn[data-mood="sleep"] .mscn-eyes,
-.mscn[data-mood="sleep"] .mscn-mouth-smile { opacity: 0; }
-.mscn[data-mood="sleep"] .mscn-eyes-closed,
-.mscn[data-mood="sleep"] .mscn-mouth-small,
-.mscn[data-mood="sleep"] .mscn-zzz { opacity: 1; }
-.mscn[data-mood="sleep"] .mscn-cheek { opacity: 0.3; }
-.mscn[data-mood="sleep"] .mscn-flame { opacity: 0.45; }
-.mscn[data-mood="sleep"] .mscn-figure { transform: scale(0.92); }
-.mscn[data-mood="sleep"] .mscn-svg { animation: mscn-breathe-deep 5.5s ease-in-out infinite; }
-.mscn[data-mood="sleep"] .mscn-zzz text { animation: mscn-zzz 3s ease-out infinite; }
-.mscn[data-mood="sleep"] .mscn-zzz text:nth-child(2) { animation-delay: 1s; }
-.mscn[data-mood="sleep"] .mscn-zzz text:nth-child(3) { animation-delay: 2s; }
-
-/* ---------- 6. Bulle de dialogue ------------------------------------ */
+/* ---------- 4. Bulle de dialogue ------------------------------------ */
 .mscn-bubble {
   position: absolute;
   inset-block-end: calc(100% + 12px);
@@ -311,7 +193,7 @@
   transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s;
 }
 
-/* Petite pointe vers Nour */
+/* Petite pointe vers Loby */
 .mscn-bubble::after {
   content: "";
   position: absolute;
@@ -502,9 +384,9 @@
 /* Élément de la page mis en lumière par la visite guidée.
    (Hors de .mscn : c'est un élément du site hôte.) */
 .mscn-spotlight {
-  outline: 3px solid #6366f1 !important;
+  outline: 3px solid #8a6bd1 !important;
   outline-offset: 6px !important;
-  box-shadow: 0 0 0 12px rgba(99, 102, 241, 0.18) !important;
+  box-shadow: 0 0 0 12px rgba(138, 107, 209, 0.18) !important;
   scroll-margin: 96px;
   animation: mscn-spot 1.6s ease-in-out infinite;
 }
@@ -538,55 +420,12 @@
   .mscn-close:focus-visible { outline-color: Highlight; }
 }
 
-/* ---------- 7. Animations ------------------------------------------- */
-@keyframes mscn-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50%      { transform: scale(1.012, 1.03); }
-}
-@keyframes mscn-breathe-deep {
-  0%, 100% { transform: scale(1, 1); }
-  50%      { transform: scale(1.03, 1.045); }
-}
+/* ---------- 5. Animations ------------------------------------------- */
 @keyframes mscn-glow {
   0%, 100% { opacity: 0.75; }
   50%      { opacity: 1; }
 }
-@keyframes mscn-flicker {
-  0%, 100% { transform: rotate(-4deg) scaleY(1); }
-  25%      { transform: rotate(3deg) scaleY(1.08); }
-  50%      { transform: rotate(-2deg) scaleY(0.95); }
-  75%      { transform: rotate(4deg) scaleY(1.05); }
-}
-@keyframes mscn-talk {
-  from { transform: scaleY(0.35); }
-  to   { transform: scaleY(1); }
-}
-@keyframes mscn-dot {
-  0%, 100% { opacity: 0.25; transform: translateY(0); }
-  40%      { opacity: 1;    transform: translateY(-2px); }
-}
-@keyframes mscn-hop {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  30%      { transform: translateY(-14%) scale(0.96, 1.04); }
-  60%      { transform: translateY(0) scale(1.06, 0.94); }
-  80%      { transform: translateY(-4%) scale(1, 1); }
-}
-@keyframes mscn-twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.4); }
-  50%      { opacity: 1; transform: scale(1); }
-}
-@keyframes mscn-sweat {
-  0%   { opacity: 0; transform: translateY(-2px); }
-  20%  { opacity: 1; }
-  100% { opacity: 0; transform: translateY(8px); }
-}
-@keyframes mscn-zzz {
-  0%   { opacity: 0; transform: translate(0, 4px) scale(0.6); }
-  30%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(6px, -10px) scale(1.1); }
-}
-
-/* ---------- 8. Mouvement réduit ------------------------------------- */
+/* ---------- 6. Mouvement réduit ------------------------------------- */
 /* Préférence système… */
 @media (prefers-reduced-motion: reduce) {
   .mscn *,

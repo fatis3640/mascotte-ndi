@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nour — atelier de test</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath fill='%23ff9f43' d='M60 4C68 13 72 21 66 29C63 32 57 32 54 29C48 21 52 13 60 4Z'/%3E%3Cpath fill='%23ffe9a6' stroke='%23b7791f' stroke-width='3' d='M60 30C80 44 102 64 102 90C102 115 83 132 60 132C37 132 18 115 18 90C18 64 40 44 60 30Z'/%3E%3C/svg%3E">
+  <title>Loby — atelier de test</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 7c-2.5-2-.5-3.5-1.5-5.5' stroke='%233d3236' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='18' r='12' fill='%23fff7ee' stroke='%233d3236' stroke-width='1.8'/%3E%3Ccircle cx='11.8' cy='17' r='2.6' fill='%233d3236'/%3E%3Ccircle cx='20.2' cy='17' r='2.6' fill='%233d3236'/%3E%3Cpath d='M5.5 24c6.5 3.8 14.5 3.8 21 0' stroke='%238a6bd1' stroke-width='3.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
     :root { color-scheme: light dark; --bg: #f6f7fb; --fg: #1e1b2e; --muted: #555268; --card: #fff; --line: #d9dbe7; --accent: #4338ca; --on-accent: #fff; }
     @media (prefers-color-scheme: dark) { :root { --bg: #12111a; --fg: #ecebf5; --muted: #b4b1c8; --card: #1c1b27; --line: #34324a; --accent: #a5b4fc; --on-accent: #1e1b2e; } }
@@ -45,7 +45,7 @@
 </head>
 <body>
   <main>
-    <h1>Nour — atelier de test</h1>
+    <h1>Loby — atelier de test</h1>
     <p>Étapes 2 à 4 : bulle, <code>say()</code>, gouverneur anti-spam, préférences, langues, détecteurs, règles, réglages, déplacement, visite guidée.
       Ajoutez <code>?inline</code> à l'adresse pour l'aperçu grand format.</p>
 
@@ -53,7 +53,7 @@
 
     <div class="grid">
       <section class="card" aria-labelledby="h-say">
-        <h2 id="h-say">Faire parler Nour</h2>
+        <h2 id="h-say">Faire parler Loby</h2>
         <div class="row">
           <label for="msg">Message</label>
           <input type="text" id="msg" value="Votre adresse e-mail semble incomplète : il manque le « @ ».">
@@ -61,10 +61,19 @@
         <div class="row">
           <label>Humeur
             <select id="msgMood">
-              <option value="">auto (parle)</option>
+              <option value="">auto (serviable)</option>
+              <option value="calm">calm</option>
               <option value="happy">happy</option>
-              <option value="worried">worried</option>
-              <option value="think">think</option>
+              <option value="excited">excited</option>
+              <option value="curious">curious</option>
+              <option value="surprised">surprised</option>
+              <option value="thinking">thinking</option>
+              <option value="helpful">helpful</option>
+              <option value="shy">shy</option>
+              <option value="tired">tired</option>
+              <option value="sleeping">sleeping</option>
+              <option value="hopeful">hopeful</option>
+              <option value="proud">proud</option>
             </select>
           </label>
           <label>Priorité
@@ -125,8 +134,14 @@
       </section>
 
       <section class="card" aria-labelledby="h-moods">
-        <h2 id="h-moods">Humeurs</h2>
+        <h2 id="h-moods">Expressions de Loby</h2>
         <div class="row" id="moods"></div>
+        <div class="row">
+          <button type="button" id="pokeBtn">Coucou (clic)</button>
+          <button type="button" id="pointBtn">Montrer le formulaire</button>
+          <button type="button" id="leaveBtn">Disparaître / apparaître</button>
+          <button type="button" id="tiredBtn">Simuler l’inactivité</button>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="h-form" data-mascotte-tip="Ce formulaire sert de terrain d’essai : faites des erreurs exprès !" data-mascotte-tip-en="This form is a test ground: make mistakes on purpose!" data-mascotte-tip-ar="هذا النموذج مخصص للتجربة: ارتكب الأخطاء عمدًا!" id="sec-form">
@@ -187,6 +202,7 @@
     </div>
   </main>
 
+  <script src="mascotte/loby.js"></script>
   <script src="mascotte/mascotte.js" data-auto="false"></script>
   <script>
     (function () {
@@ -268,6 +284,14 @@
         b.addEventListener('click', function () { M.setMood(m); });
         $('moods').appendChild(b);
       });
+      $('pokeBtn').addEventListener('click', function () { M.loby && M.loby.poke(); });
+      $('pointBtn').addEventListener('click', function () { M.loby && M.loby.point($('sec-form')); });
+      $('leaveBtn').addEventListener('click', function () {
+        if (!M.loby) return;
+        if (M.loby.gone) M.loby.enter(); else M.loby.leave();
+      });
+      // Sans attendre tiredDelay : même effet que la minuterie d'inactivité.
+      $('tiredBtn').addEventListener('click', function () { M.setMood('tired'); M.signal('inactivity', {}); });
 
       /* --- Étape 3 : formulaires, signaux, règles --- */
       M.on('signal', function (d) { logLine('signal ' + d.name + (d.ctx && d.ctx.kind ? ' (' + d.ctx.kind + ')' : ''), 'signal'); });
@@ -283,7 +307,7 @@
         $('newsBtn').setAttribute('aria-disabled', String(!this.checked));
       });
       $('newsBtn').addEventListener('click', function () {
-        if (this.getAttribute('aria-disabled') === 'true') return; // inactif : ne fait rien (et Nour le remarque)
+        if (this.getAttribute('aria-disabled') === 'true') return; // inactif : ne fait rien (et Loby le remarque)
         document.dispatchEvent(new CustomEvent('mascotte:signal', { detail: { name: 'success', message: { fr: 'Abonnement confirmé !', en: 'Subscribed!', ar: 'تم الاشتراك!' } } }));
       });
       $('idle').addEventListener('change', function (e) { M.configure({ idleDelay: +e.target.value }); });

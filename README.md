@@ -1,10 +1,10 @@
-# Nour, la mascotte d’interface qui sait se taire
+# Loby, la mascotte d’interface qui sait se taire
 
 **Nuit de l’Info 2026 · défi CESI Arras « Faire revenir une mascotte d’antan »**
 
-Nour est une petite veilleuse qui vit dans une page web. Elle comprend ce que fait l’utilisateur (un e-mail mal tapé, un bouton qui ne répond pas, une hésitation), aide une fois, clairement, puis se tait. C’est Clippy repensé autour de l’ergonomie : utile d’abord, sympathique ensuite, et toujours sous le contrôle de l’utilisateur.
+**Loby — Born in Code Lab, made to help.** Loby est une petite boule de poils à l’écharpe violette, la mascotte de l’équipe Code Lab, qui vit dans une page web. Elle comprend ce que fait l’utilisateur (un e-mail mal tapé, un bouton qui ne répond pas, une hésitation), aide une fois, clairement, puis se tait. C’est Clippy repensé autour de l’ergonomie : utile d’abord, sympathique ensuite, et toujours sous le contrôle de l’utilisateur.
 
-![Page de démonstration : Nour accueille le visiteur](docs/screenshots/hero.png)
+![Page de démonstration : Loby accueille le visiteur](docs/screenshots/hero.png)
 
 - **Démo en ligne** : `https://<votre-compte>.github.io/<depot>/` (voir [Déployer](#déployer-sur-github-pages))
 - **Intégration** : une balise `<script>`, aucun framework, aucun serveur, aucune dépendance
@@ -15,7 +15,7 @@ Nour est une petite veilleuse qui vit dans une page web. Elle comprend ce que fa
 
 ## Sommaire
 
-1. [Pourquoi Nour : l’anti-Clippy](#pourquoi-nour--lanti-clippy)
+1. [Pourquoi Loby : l’anti-Clippy](#pourquoi-nour--lanti-clippy)
 2. [Ce qu’elle sait faire](#ce-quelle-sait-faire)
 3. [Intégrer en une ligne](#intégrer-en-une-ligne)
 4. [Configuration](#configuration)
@@ -26,15 +26,15 @@ Nour est une petite veilleuse qui vit dans une page web. Elle comprend ce que fa
 9. [Tester en local](#tester-en-local)
 10. [Déployer sur GitHub Pages](#déployer-sur-github-pages)
 11. [Qualité mesurée](#qualité-mesurée)
-12. [Adapter Nour au sujet national](#adapter-nour-au-sujet-national)
+12. [Adapter Loby au sujet national](#adapter-nour-au-sujet-national)
 
 ---
 
-## Pourquoi Nour : l’anti-Clippy
+## Pourquoi Loby : l’anti-Clippy
 
-Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie. Chaque défaut connu correspond à une règle de Nour :
+Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie. Chaque défaut connu correspond à une règle de Loby :
 
-| Le problème d’autrefois | Ce que fait Nour |
+| Le problème d’autrefois | Ce que fait Loby |
 |---|---|
 | Interrompait en pleine frappe | Parle quand on quitte un champ ou qu’on envoie le formulaire, jamais pendant la saisie |
 | Revenait sans cesse | Une intervention spontanée par minute au plus, jamais deux fois le même conseil |
@@ -42,7 +42,26 @@ Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie.
 | Des conseils génériques | Lit le contexte : quel champ, quelle erreur, pourquoi ce bouton est grisé |
 | Réservé à la souris | Clavier complet, lecteur d’écran, arabe RTL, mouvement réduit |
 
-**Le personnage** est un dessin original : une goutte de lumière surmontée d’une flamme (Nour, « lumière » en arabe), en SVG et animée en CSS. Elle a six expressions : au repos (respiration, clignement), parle, réfléchit, contente, inquiète, dort. L’humeur se lit aussi sans la couleur, grâce à la forme des yeux et de la bouche.
+**Le personnage** est un dessin original au trait « crayonné » : un petit corps rond et duveteux, de grands yeux très expressifs, une écharpe violette et une mèche en accolade `{` (la signature Code Lab). Tout est en SVG, animé en CSS, piloté par un petit moteur JS (`mascotte/loby.js`).
+
+**12 expressions**, chacune avec une vraie animation du corps et du visage :
+
+| Expression | Animation | Quand le moteur l’utilise |
+|---|---|---|
+| `calm` | respiration, clignements naturels | état normal |
+| `happy` | sourire, yeux rieurs, petits rebonds | accueil, réveil, champ corrigé |
+| `excited` | sauts de joie, bras en l’air, étoiles | réussite (puis `proud`) |
+| `curious` | tête penchée, un sourcil levé | hésitation sur un champ (puis `thinking`) |
+| `surprised` | recul, yeux écarquillés, mèche dressée | erreur de saisie, clics rageurs (puis `thinking`) |
+| `thinking` | regard en l’air, main sur la joue, bulle `{ }` | aide sur les erreurs restantes |
+| `helpful` | montre du doigt l’élément concerné | quand elle explique (astuces, visite, aide) |
+| `shy` | rougit, cache son visage, jette un œil | trop de chatouilles (5 clics rapides) |
+| `tired` | bâille, ferme les yeux, pique du nez | inactivité (`tiredDelay`, 60 s) |
+| `sleeping` | respiration lente, bulle de nez, Zzz | désactivée par l’utilisateur |
+| `hopeful` | mains jointes, grands yeux brillants | disponible pour vos règles (`setMood`) |
+| `proud` | torse bombé, mains sur les hanches | après la réussite, correction acceptée, fin de visite |
+
+S’y ajoutent : transitions « ressort » entre les poses (jamais de coupure), clignement à chaque changement d’expression, écharpe qui flotte, yeux qui suivent le pointeur (chaque œil vise pour lui-même : survolez son nez, elle louche), apparition / disparition, réaction au clic (rebond, mèche qui ressort, petit cœur), micro-occupations quand on la laisse tranquille (regarder autour, réajuster son écharpe, s’étirer). Endormie, un clic fait éclater sa bulle de nez : elle ouvre un œil… et se rendort. Les anciens noms d’humeur (`idle`, `talk`, `think`, `worried`, `sleep`) restent acceptés.
 
 ---
 
@@ -62,23 +81,23 @@ Des **détecteurs** observent la page et émettent des **signaux**. Des **règle
 | `section-enter` | Une section `data-mascotte-tip` reste 1,2 s à l’écran | Astuce de la section (jamais en plein défilement) |
 | `success` | Envoi d’un formulaire valide | Célébration |
 
-Un champ corrigé déclenche un petit sourire, **sans bulle** : Nour réagit par l’expression plutôt que par la parole.
+Un champ corrigé déclenche un petit sourire, **sans bulle** : Loby réagit par l’expression plutôt que par la parole.
 
 ### Aider vraiment
 
 - Les actions font le travail : corriger l’e-mail, amener le focus sur le champ fautif.
-- Un clic sur Nour (ou **Alt+N**) donne une aide **contextuelle** : « Il reste 2 champs à corriger dans ce formulaire », avec un bouton pour y aller.
+- Un clic sur Loby (ou **Alt+N**) donne une aide **contextuelle** : « Il reste 2 champs à corriger dans ce formulaire », avec un bouton pour y aller.
 
 ### Se taire
 
-- **Gouverneur anti-spam** : au plus une intervention spontanée par minute (`cooldown`). S’il refuse la parole, Nour change seulement d’expression.
+- **Gouverneur anti-spam** : au plus une intervention spontanée par minute (`cooldown`). S’il refuse la parole, Loby change seulement d’expression.
 - **Jamais deux fois** le même conseil dans une session, et jamais d’interruption d’un message en cours.
 - **Elle apprend** : une règle fermée deux fois (✕ ou Échap) se tait d’elle-même. Chaque conseil propose aussi « Ne plus me dire ça ».
 - **Trois niveaux d’aide** : *beaucoup*, *l’essentiel* (erreurs, blocages, succès) ou *seulement sur demande*.
 - **Dormir / réveiller** d’un clic.
 - Toutes les préférences sont mémorisées (`localStorage`, protégé par `try/catch` pour la navigation privée de Safari).
 
-![Formulaire : Nour propose de corriger une faute de frappe](docs/screenshots/form.png)
+![Formulaire : Loby propose de corriger une faute de frappe](docs/screenshots/form.png)
 
 ### Rester sous contrôle
 
@@ -90,15 +109,15 @@ Le panneau **Réglages**, dans la bulle, regroupe :
 - les sujets mis en sourdine, réactivables ;
 - la remise à zéro.
 
-On peut aussi **déplacer** Nour : elle s’aimante au coin le plus proche.
+On peut aussi **déplacer** Loby : elle s’aimante au coin le plus proche.
 
-![Panneau de réglages de Nour](docs/screenshots/settings.png)
+![Panneau de réglages de Loby](docs/screenshots/settings.png)
 
-<img src="docs/screenshots/mobile-ar.png" alt="Nour en arabe, thème sombre, sur iPhone" width="300" align="right">
+<img src="docs/screenshots/mobile-ar.png" alt="Loby en arabe, thème sombre, sur iPhone" width="300" align="right">
 
 ### Trilingue, clair et sombre
 
-- **Langues** : français, anglais et arabe. En arabe, toute l’interface passe de droite à gauche et Nour se place en bas à gauche.
+- **Langues** : français, anglais et arabe. En arabe, toute l’interface passe de droite à gauche et Loby se place en bas à gauche.
 - **Textes venant de la page** : libellés et e-mails sont isolés (bidi), pour ne pas se mélanger à une phrase arabe.
 - **Thème** : clair ou sombre, il suit le système par défaut.
 
@@ -114,7 +133,7 @@ Copiez le dossier `mascotte/` dans votre site, puis :
 <script src="mascotte/mascotte.js" defer></script>
 ```
 
-C’est tout : le script charge `mascotte.css` tout seul et démarre Nour. Les options les plus courantes passent par des attributs :
+C’est tout : le script charge `mascotte.css`, puis le personnage (`loby.js` + `loby.css`, à côté de lui) et démarre Loby. Pour éviter une requête en cascade, vous pouvez aussi inclure `<script src="mascotte/loby.js" defer></script>` juste avant. Les options les plus courantes passent par des attributs :
 
 ```html
 <script src="mascotte/mascotte.js" data-lang="fr" data-level="few" data-cooldown="60" defer></script>
@@ -141,7 +160,7 @@ C’est tout : le script charge `mascotte.css` tout seul et démarre Nour. Les o
 
 <form data-mascotte-success="Commande validée !">   <!-- ou "manual" : vous signalez vous-même -->
 
-<div data-mascotte-ignore>   <!-- Nour n’observe pas cette zone -->
+<div data-mascotte-ignore>   <!-- Loby n’observe pas cette zone -->
 ```
 
 Depuis n’importe quel code, même sans référence à l’API :
@@ -163,19 +182,22 @@ document.dispatchEvent(new CustomEvent('mascotte:signal', { detail: { name: 'suc
 | `theme` | `'auto'` | `'auto'`, `'light'`, `'dark'` |
 | `cooldown` | `60000` | ms entre deux interventions spontanées |
 | `idleDelay` | `20000` | ms d’inactivité sur un champ avant de proposer de l’aide |
+| `tiredDelay` | `60000` | ms sans aucune activité avant que Loby bâille (sans bulle) ; `0` pour couper |
+| `sketch` | `'static'` | trait de Loby : `'boil'` (crayonné vivant), `'static'`, `'none'` |
+| `lobyHref` | auto | chemin de `loby.js` s’il n’est pas à côté de `mascotte.js` |
 | `tipSelector` | `'[data-mascotte-tip]'` | éléments porteurs d’astuces |
 | `tipDwell` | `1200` | ms de présence à l’écran avant une astuce |
-| `detectors` | tous actifs | `{ formIdle, invalidInput, rageClick, firstVisit, tips, success }` : `false` pour couper |
+| `detectors` | tous actifs | `{ formIdle, invalidInput, rageClick, firstVisit, tips, success, inactivity }` : `false` pour couper |
 | `rules` | `[]` | règles supplémentaires (voir plus bas) |
 | `disableRules` | `[]` | identifiants de règles intégrées à désactiver |
 | `welcome` | intégré | message de première visite |
 | `tour` | `null` | étapes de la visite guidée `[{ target, text, mood }]` |
-| `onHelp` | `null` | `(api, ctx) => message` affiché quand on clique sur Nour |
+| `onHelp` | `null` | `(api, ctx) => message` affiché quand on clique sur Loby |
 | `strings` | `null` | surcharge des textes : `{ fr: { welcome: '…' } }` (ajouter une langue est possible) |
 | `position` | `'auto'` | `'auto'`, `'top-left'`, `'top-right'`, `'bottom-left'`, `'bottom-right'` |
 | `draggable` | `true` | déplacement à la souris ou au doigt |
 | `shortcut` | `'KeyN'` | Alt + touche pour ouvrir l’aide ; `false` pour désactiver |
-| `mount` | `null` | élément ou sélecteur : Nour s’affiche dans la page au lieu de flotter |
+| `mount` | `null` | élément ou sélecteur : Loby s’affiche dans la page au lieu de flotter |
 | `size` | `72px` | taille du personnage |
 | `persist` / `storageKey` | `true` / `'mascotte:prefs:v1'` | mémorisation des préférences |
 | `injectCSS` / `cssHref` | `true` / auto | chargement de la feuille de style |
@@ -190,7 +212,7 @@ Les **choix de l’utilisateur l’emportent** sur la configuration du site (lan
 ```js
 Mascotte.say('Bonjour !');
 Mascotte.say({ fr: 'Bonjour', en: 'Hello', ar: 'مرحبًا' }, {
-  mood: 'happy',                       // idle | talk | think | happy | worried | sleep
+  mood: 'happy',                       // une des 12 expressions (Mascotte.moods)
   priority: 'high',                    // low | normal | high (filtrée par le niveau d’aide)
   actions: [{ label: 'Corriger', primary: true, onClick: (api) => { /* … */ } }],
   duration: 6000,                      // 0 = reste ouverte
@@ -210,7 +232,8 @@ Mascotte.say({ fr: 'Bonjour', en: 'Hello', ar: 'مرحبًا' }, {
 | `addRule()`, `removeRule()`, `muteRule()`, `unmuteRule()`, `getRules()` | Règles |
 | `getState()`, `resetPrefs()` | État courant, oubli des préférences |
 | `on(event, fn)`, `off(event, fn)` | Événements |
-| `art(mood, { size })` | Illustration statique de Nour (écran vide, page d’accueil…) |
+| `art(mood, { size, track, sketch })` | Illustration animée de Loby, décorative (écran vide, page d’accueil…) |
+| `Mascotte.loby` | Le personnage : `poke()`, `point(el)`, `lookAt(el)`, `flash(mood, ms)`, `enter()`, `leave()` |
 
 **Événements** : `ready`, `show`, `hide`, `dismiss`, `action`, `blocked` (avec `reason` : `cooldown`, `level`, `asleep`, `busy`), `signal`, `help`, `mood`, `sleep`, `wake`, `level`, `lang`, `theme`, `position`, `motion`, `settings`, `tour-start`, `tour-step`, `tour-end`, `rule-muted`, `rule-unmuted`, `reset`, `destroy`.
 
@@ -249,11 +272,11 @@ Règles intégrées : `welcome`, `form-idle`, `invalid-input`, `rage-click`, `se
 
 ## Accessibilité
 
-- Nour est un vrai `<button>` avec `aria-expanded`, `aria-controls` et `aria-keyshortcuts="Alt+N"`.
+- Loby est un vrai `<button>` avec `aria-expanded`, `aria-controls` et `aria-keyshortcuts="Alt+N"`.
 - **Messages annoncés** par une zone `role="status"` / `aria-live="polite"`. Un message spontané ne **vole jamais le focus**. Il n’entre dans la bulle que si l’utilisateur l’a demandé (réglages, visite guidée).
 - **Clavier complet** :
-  - `Tab` jusqu’à Nour puis dans la bulle ;
-  - `Échap` ferme la bulle, et le focus revient sur Nour ;
+  - `Tab` jusqu’à Loby puis dans la bulle ;
+  - `Échap` ferme la bulle, et le focus revient sur Loby ;
   - `Alt+N` ouvre l’aide depuis n’importe où.
 - **Temps de lecture** : il est adapté à la longueur du message, et la fermeture automatique est **suspendue** au survol et au focus (WCAG 2.2.1).
 - **Mouvement** :
@@ -276,8 +299,10 @@ Règles intégrées : `welcome`, `form-idle`, `invalid-input`, `rage-click`, `se
 ```
 mascotte-ndi/
 ├── mascotte/
-│   ├── mascotte.js        Le module (IIFE → window.Mascotte), commenté, sans dépendance
-│   └── mascotte.css       Personnage, bulle, panneau (tout est préfixé .mscn)
+│   ├── mascotte.js        Le moteur (IIFE → window.Mascotte) : détecteurs, règles, bulle, réglages
+│   ├── mascotte.css       Bulle, panneau, placement (tout est préfixé .mscn)
+│   ├── loby.js            Le personnage Loby (window.Loby) : SVG, 12 expressions, regard, réactions
+│   └── loby.css           Poses, transitions et animations de Loby (préfixe .loby / .lb-)
 ├── index.html             Page de démonstration
 ├── demo/
 │   ├── demo.css           Styles de la démo
@@ -345,7 +370,7 @@ Navigateurs visés : versions récentes de Safari (iOS et macOS 14.1+), Chrome, 
 
 ---
 
-## Adapter Nour au sujet national
+## Adapter Loby au sujet national
 
 Le moteur est générique. Pour un nouveau site :
 
@@ -362,4 +387,4 @@ Le personnage, le contrôle utilisateur, l’accessibilité et les traductions s
 
 - **Code** : licence [MIT](LICENSE).
 - **Police** : [Readex Pro](https://github.com/ThomasJockin/readexpro), sous licence SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
-- **Personnage** : Nour est une création originale du projet.
+- **Personnage** : Loby est une création originale du projet.

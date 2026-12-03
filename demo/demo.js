@@ -1,9 +1,9 @@
 /* =====================================================================
-   Page de démonstration de Nour
-   - Traduit la page (fr / en / ar) et la garde synchronisée avec Nour :
+   Page de démonstration de Loby
+   - Traduit la page (fr / en / ar) et la garde synchronisée avec Loby :
      changer la langue, le thème ou le niveau ici ou dans la bulle de
-     Nour revient au même (une seule source de vérité : Mascotte).
-   - Montre ce que Nour comprend : liste qui se coche toute seule et
+     Loby revient au même (une seule source de vérité : Mascotte).
+   - Montre ce que Loby comprend : liste qui se coche toute seule et
      journal de ses décisions (parler, se retenir, se taire).
    ===================================================================== */
 (function () {
@@ -17,21 +17,21 @@
      ------------------------------------------------------------------ */
   const T = {
     fr: {
-      docTitle: 'Nour, la mascotte d’interface qui sait se taire',
+      docTitle: 'Loby, la mascotte d’interface qui sait se taire',
       skip: 'Aller au contenu',
       navLabel: 'Sections',
       navPhilo: 'Philosophie', navTry: 'Essayer', navSettings: 'Réglages', navIntegrate: 'Intégrer',
       langLabel: 'Langue',
       darkMode: 'Mode sombre',
-      heroTitle: 'Une aide qui éclaire, puis s’éteint.',
-      heroLead: 'Nour est une mascotte d’interface qui comprend ce que vous faites : un e-mail mal tapé, un bouton qui ne répond pas, une hésitation. Elle aide une fois, clairement, puis se tait.',
+      heroTitle: 'Une aide qui arrive à point, puis se fait toute petite.',
+      heroLead: 'Loby est une mascotte d’interface qui comprend ce que vous faites : un e-mail mal tapé, un bouton qui ne répond pas, une hésitation. Elle aide une fois, clairement, puis se tait.',
       heroCta1: 'Essayer sur un formulaire',
       heroCta2: 'Voir l’intégration',
       heroNote: 'Une balise, aucun framework, aucun serveur.',
       philoTitle: 'L’anti-Clippy',
-      philoLead: 'Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie. Nour garde l’idée et corrige les défauts.',
+      philoLead: 'Les assistants d’antan avaient de bonnes intentions et une mauvaise ergonomie. Loby garde l’idée et corrige les défauts.',
       thOld: 'Le problème d’autrefois',
-      thNew: 'Ce que fait Nour',
+      thNew: 'Ce que fait Loby',
       old1: 'Interrompait en pleine frappe.',
       new1: 'Parle quand vous quittez un champ ou envoyez le formulaire, jamais pendant que vous écrivez.',
       old2: 'Revenait sans cesse.',
@@ -43,10 +43,12 @@
       old5: 'Réservé à la souris.',
       new5: 'Clavier complet, lecteur d’écran, arabe de droite à gauche, mouvement réduit.',
       moodsTitle: 'Une expression pour chaque situation',
-      moodIdle: 'Au repos', moodThink: 'Vous hésitez', moodWorried: 'Une erreur',
-      moodTalk: 'Elle explique', moodHappy: 'C’est réussi', moodSleep: 'Vous l’avez endormie',
+      mCalm: 'Calme', mHappy: 'Heureuse', mExcited: 'Surexcitée', mCurious: 'Curieuse',
+      mSurprised: 'Surprise', mThinking: 'Pensive', mHelpful: 'Serviable', mShy: 'Timide',
+      mTired: 'Fatiguée', mSleeping: 'Endormie', mHopeful: 'Pleine d’espoir', mProud: 'Fière',
+      moodsNote: 'Survolez-les : chaque Loby vous suit du regard.',
       tryTitle: 'Essayez : faites des erreurs exprès',
-      tryLead: 'Ce formulaire d’inscription est un vrai terrain d’essai. Nour observe, vous gardez la main.',
+      tryLead: 'Ce formulaire d’inscription est un vrai terrain d’essai. Loby observe, vous gardez la main.',
       formLegend: 'Inscription d’équipe (fictive)',
       fName: 'Nom complet',
       fEmail: 'Adresse e-mail',
@@ -70,7 +72,7 @@
       c5: 'Remplissez tout correctement et envoyez.',
       c6: 'Fermez deux fois le même type de conseil : elle s’en souviendra.',
       doneLabel: '(fait)',
-      journalTitle: 'Ce que Nour a remarqué',
+      journalTitle: 'Ce que Loby a remarqué',
       journalEmpty: 'Rien pour l’instant. Commencez à remplir le formulaire.',
       'sig:invalid-input': 'Erreur dans « {label} »',
       'sig:form-idle': 'Hésitation sur « {label} »',
@@ -92,45 +94,45 @@
       'rule:welcome': 'bienvenue', 'rule:form-idle': 'hésitations', 'rule:invalid-input': 'erreurs de saisie',
       'rule:rage-click': 'clics sans effet', 'rule:section-tip': 'astuces de section', 'rule:success': 'félicitations',
       setTitle: 'Vous gardez la main',
-      setLead: 'Ces réglages pilotent Nour en direct et sont mémorisés sur cet appareil. Vous les retrouvez aussi en cliquant sur elle.',
+      setLead: 'Ces réglages pilotent Loby en direct et sont mémorisés sur cet appareil. Vous les retrouvez aussi en cliquant sur elle.',
       setLevel: 'Quantité d’aide',
       levelMany: 'Beaucoup', levelFew: 'L’essentiel', levelDemand: 'Sur demande',
       helpMany: 'Elle signale aussi les hésitations et donne des astuces de section.',
       helpFew: 'Seulement les erreurs, les blocages et les succès.',
       helpDemand: 'Elle ne parle que si vous cliquez sur elle ou faites Alt+N.',
-      setAwake: 'Nour éveillée',
+      setAwake: 'Loby éveillée',
       setMotion: 'Réduire les animations',
       setQuick: 'Démo rapide : anti-spam à 15 s au lieu de 60 s',
       setTour: 'Revoir la visite guidée',
       setForget: 'Oublier mes préférences',
-      forgotten: 'Préférences oubliées : Nour repart de zéro.',
+      forgotten: 'Préférences oubliées : Loby repart de zéro.',
       intTitle: 'Intégrer en une ligne',
-      intLead: 'Copiez cette balise dans n’importe quelle page. Nour se configure avec des attributs, ou en JavaScript pour aller plus loin.',
+      intLead: 'Copiez cette balise dans n’importe quelle page. Loby se configure avec des attributs, ou en JavaScript pour aller plus loin.',
       intHtmlTitle: 'Sans JavaScript',
       intHtmlLead: 'Des attributs suffisent pour donner du contexte.',
       intJsTitle: 'Avec l’API',
       intJsLead: 'Vos propres règles, dans vos trois langues.',
       copy: 'Copier', copied: 'Copié',
       docLink: 'Documentation complète dans le README',
-      foot1: 'Projet créé pour la Nuit de l’Info 2026, défi CESI Arras « Faire revenir une mascotte d’antan ».',
+      foot1: 'Projet de l’équipe Code Lab pour la Nuit de l’Info 2026, défi CESI Arras « Faire revenir une mascotte d’antan ».',
       foot2: 'Code libre sous licence MIT. Police Readex Pro sous licence SIL OFL.',
     },
     en: {
-      docTitle: 'Nour, the interface companion that knows when to be quiet',
+      docTitle: 'Loby, the interface companion that knows when to be quiet',
       skip: 'Skip to content',
       navLabel: 'Sections',
       navPhilo: 'Philosophy', navTry: 'Try it', navSettings: 'Settings', navIntegrate: 'Integrate',
       langLabel: 'Language',
       darkMode: 'Dark mode',
-      heroTitle: 'Help that lights the way, then dims.',
-      heroLead: 'Nour is an interface companion that understands what you’re doing: a mistyped email, a button that won’t respond, a moment of hesitation. She helps once, clearly, then goes quiet.',
+      heroTitle: 'Help that shows up right on time, then makes itself small.',
+      heroLead: 'Loby is an interface companion that understands what you’re doing: a mistyped email, a button that won’t respond, a moment of hesitation. She helps once, clearly, then goes quiet.',
       heroCta1: 'Try it on a form',
       heroCta2: 'See the integration',
       heroNote: 'One tag, no framework, no server.',
       philoTitle: 'The anti-Clippy',
-      philoLead: 'The assistants of the past meant well and were badly designed. Nour keeps the idea and fixes the flaws.',
+      philoLead: 'The assistants of the past meant well and were badly designed. Loby keeps the idea and fixes the flaws.',
       thOld: 'The old problem',
-      thNew: 'What Nour does',
+      thNew: 'What Loby does',
       old1: 'Interrupted mid-typing.',
       new1: 'Speaks when you leave a field or submit, never while you type.',
       old2: 'Kept coming back.',
@@ -142,10 +144,12 @@
       old5: 'Mouse only.',
       new5: 'Full keyboard, screen readers, right-to-left Arabic, reduced motion.',
       moodsTitle: 'One expression for each situation',
-      moodIdle: 'Resting', moodThink: 'You hesitate', moodWorried: 'An error',
-      moodTalk: 'She explains', moodHappy: 'It worked', moodSleep: 'You put her to sleep',
+      mCalm: 'Calm', mHappy: 'Happy', mExcited: 'Excited', mCurious: 'Curious',
+      mSurprised: 'Surprised', mThinking: 'Thinking', mHelpful: 'Helpful', mShy: 'Shy',
+      mTired: 'Tired', mSleeping: 'Sleeping', mHopeful: 'Hopeful', mProud: 'Proud',
+      moodsNote: 'Hover over them: every Loby follows you with her eyes.',
       tryTitle: 'Try it: make mistakes on purpose',
-      tryLead: 'This sign-up form is a real test ground. Nour watches, you stay in charge.',
+      tryLead: 'This sign-up form is a real test ground. Loby watches, you stay in charge.',
       formLegend: 'Team registration (fictional)',
       fName: 'Full name',
       fEmail: 'Email address',
@@ -169,7 +173,7 @@
       c5: 'Fill everything in correctly and submit.',
       c6: 'Close the same kind of tip twice: she’ll remember.',
       doneLabel: '(done)',
-      journalTitle: 'What Nour noticed',
+      journalTitle: 'What Loby noticed',
       journalEmpty: 'Nothing yet. Start filling in the form.',
       'sig:invalid-input': 'Error in “{label}”',
       'sig:form-idle': 'Hesitation on “{label}”',
@@ -191,45 +195,45 @@
       'rule:welcome': 'welcome', 'rule:form-idle': 'hesitations', 'rule:invalid-input': 'input errors',
       'rule:rage-click': 'clicks with no effect', 'rule:section-tip': 'section tips', 'rule:success': 'congratulations',
       setTitle: 'You stay in charge',
-      setLead: 'These settings control Nour live and are remembered on this device. You can also reach them by clicking her.',
+      setLead: 'These settings control Loby live and are remembered on this device. You can also reach them by clicking her.',
       setLevel: 'Amount of help',
       levelMany: 'A lot', levelFew: 'Essentials', levelDemand: 'On request',
       helpMany: 'She also points out hesitations and gives section tips.',
       helpFew: 'Only errors, blockers and successes.',
       helpDemand: 'She only speaks when you click her or press Alt+N.',
-      setAwake: 'Nour awake',
+      setAwake: 'Loby awake',
       setMotion: 'Reduce animations',
       setQuick: 'Quick demo: anti-spam at 15 s instead of 60 s',
       setTour: 'Replay the guided tour',
       setForget: 'Forget my preferences',
-      forgotten: 'Preferences forgotten: Nour starts fresh.',
+      forgotten: 'Preferences forgotten: Loby starts fresh.',
       intTitle: 'Integrate in one line',
-      intLead: 'Paste this tag into any page. Nour is configured with attributes, or with JavaScript to go further.',
+      intLead: 'Paste this tag into any page. Loby is configured with attributes, or with JavaScript to go further.',
       intHtmlTitle: 'Without JavaScript',
       intHtmlLead: 'Attributes are enough to give context.',
       intJsTitle: 'With the API',
       intJsLead: 'Your own rules, in your three languages.',
       copy: 'Copy', copied: 'Copied',
       docLink: 'Full documentation in the README',
-      foot1: 'Built for Nuit de l’Info 2026, CESI Arras challenge “Bring back a mascot from the past”.',
+      foot1: 'Built by team Code Lab for Nuit de l’Info 2026, CESI Arras challenge “Bring back a mascot from the past”.',
       foot2: 'Open source under the MIT licence. Readex Pro typeface under the SIL OFL.',
     },
     ar: {
-      docTitle: 'نور، رفيقة الواجهة التي تعرف متى تصمت',
+      docTitle: 'لوبي، رفيقة الواجهة التي تعرف متى تصمت',
       skip: 'انتقل إلى المحتوى',
       navLabel: 'الأقسام',
       navPhilo: 'الفلسفة', navTry: 'جرّب', navSettings: 'الإعدادات', navIntegrate: 'الدمج',
       langLabel: 'اللغة',
       darkMode: 'الوضع الداكن',
-      heroTitle: 'مساعدة تُنير الطريق، ثم تخفت.',
-      heroLead: 'نور رفيقة واجهة تفهم ما تفعله: بريد إلكتروني مكتوب خطأً، زر لا يستجيب، لحظة تردد. تساعد مرة واحدة، بوضوح، ثم تصمت.',
+      heroTitle: 'مساعدة تأتي في وقتها، ثم تنزوي بهدوء.',
+      heroLead: 'لوبي رفيقة واجهة تفهم ما تفعله: بريد إلكتروني مكتوب خطأً، زر لا يستجيب، لحظة تردد. تساعد مرة واحدة، بوضوح، ثم تصمت.',
       heroCta1: 'جرّبها على نموذج',
       heroCta2: 'شاهد طريقة الدمج',
       heroNote: 'وسم واحد، بلا إطار عمل، بلا خادم.',
       philoTitle: 'عكس Clippy',
-      philoLead: 'كان لمساعدي الماضي نوايا حسنة وتصميم سيئ. تحتفظ نور بالفكرة وتصلح العيوب.',
+      philoLead: 'كان لمساعدي الماضي نوايا حسنة وتصميم سيئ. تحتفظ لوبي بالفكرة وتصلح العيوب.',
       thOld: 'مشكلة الماضي',
-      thNew: 'ما تفعله نور',
+      thNew: 'ما تفعله لوبي',
       old1: 'كان يقاطعك أثناء الكتابة.',
       new1: 'تتكلم عندما تغادر الحقل أو ترسل النموذج، وليس أثناء الكتابة أبدًا.',
       old2: 'كان يعود باستمرار.',
@@ -241,10 +245,12 @@
       old5: 'للفأرة فقط.',
       new5: 'لوحة مفاتيح كاملة، وقارئ شاشة، وعربية من اليمين إلى اليسار، وحركة مخففة.',
       moodsTitle: 'تعبير لكل موقف',
-      moodIdle: 'في راحة', moodThink: 'أنت متردد', moodWorried: 'هناك خطأ',
-      moodTalk: 'تشرح', moodHappy: 'نجحت العملية', moodSleep: 'أنت من نوّمها',
+      mCalm: 'هادئة', mHappy: 'سعيدة', mExcited: 'متحمسة', mCurious: 'فضولية',
+      mSurprised: 'مندهشة', mThinking: 'تفكر', mHelpful: 'تساعد', mShy: 'خجولة',
+      mTired: 'متعبة', mSleeping: 'نائمة', mHopeful: 'متفائلة', mProud: 'فخورة',
+      moodsNote: 'مرّر المؤشر فوقها: كل لوبي تتابعك بعينيها.',
       tryTitle: 'جرّب: ارتكب الأخطاء عمدًا',
-      tryLead: 'نموذج التسجيل هذا ساحة تجربة حقيقية. نور تراقب، وأنت المتحكم.',
+      tryLead: 'نموذج التسجيل هذا ساحة تجربة حقيقية. لوبي تراقب، وأنت المتحكم.',
       formLegend: 'تسجيل فريق (تجريبي)',
       fName: 'الاسم الكامل',
       fEmail: 'البريد الإلكتروني',
@@ -268,7 +274,7 @@
       c5: 'املأ كل شيء بشكل صحيح ثم أرسل.',
       c6: 'أغلق النوع نفسه من النصائح مرتين: ستتذكر ذلك.',
       doneLabel: '(تم)',
-      journalTitle: 'ما لاحظته نور',
+      journalTitle: 'ما لاحظته لوبي',
       journalEmpty: 'لا شيء بعد. ابدأ بملء النموذج.',
       'sig:invalid-input': 'خطأ في « {label} »',
       'sig:form-idle': 'تردد في « {label} »',
@@ -290,27 +296,27 @@
       'rule:welcome': 'الترحيب', 'rule:form-idle': 'التردد', 'rule:invalid-input': 'أخطاء الإدخال',
       'rule:rage-click': 'نقرات بلا نتيجة', 'rule:section-tip': 'نصائح الأقسام', 'rule:success': 'التهاني',
       setTitle: 'أنت المتحكم',
-      setLead: 'هذه الإعدادات تتحكم في نور مباشرة وتُحفظ على هذا الجهاز. يمكنك الوصول إليها أيضًا بالنقر عليها.',
+      setLead: 'هذه الإعدادات تتحكم في لوبي مباشرة وتُحفظ على هذا الجهاز. يمكنك الوصول إليها أيضًا بالنقر عليها.',
       setLevel: 'مقدار المساعدة',
       levelMany: 'كثيرة', levelFew: 'الأساسي', levelDemand: 'عند الطلب',
       helpMany: 'تنبّه أيضًا إلى التردد وتقدم نصائح الأقسام.',
       helpFew: 'الأخطاء والعوائق والنجاحات فقط.',
       helpDemand: 'لا تتكلم إلا إذا نقرت عليها أو ضغطت Alt+N.',
-      setAwake: 'نور مستيقظة',
+      setAwake: 'لوبي مستيقظة',
       setMotion: 'تقليل الحركة',
       setQuick: 'عرض سريع: منع الإزعاج 15 ثانية بدل 60',
       setTour: 'إعادة الجولة التعريفية',
       setForget: 'انسَ تفضيلاتي',
-      forgotten: 'تم نسيان التفضيلات: نور تبدأ من جديد.',
+      forgotten: 'تم نسيان التفضيلات: لوبي تبدأ من جديد.',
       intTitle: 'الدمج في سطر واحد',
-      intLead: 'انسخ هذا الوسم في أي صفحة. تُضبط نور بالسمات، أو بـ JavaScript للمزيد.',
+      intLead: 'انسخ هذا الوسم في أي صفحة. تُضبط لوبي بالسمات، أو بـ JavaScript للمزيد.',
       intHtmlTitle: 'بدون JavaScript',
       intHtmlLead: 'السمات وحدها تكفي لإعطاء السياق.',
       intJsTitle: 'باستخدام الواجهة البرمجية',
       intJsLead: 'قواعدك الخاصة، بلغاتك الثلاث.',
       copy: 'نسخ', copied: 'تم النسخ',
       docLink: 'التوثيق الكامل في ملف README',
-      foot1: 'مشروع أُنجز لليلة المعلوماتية 2026، تحدي CESI Arras « إعادة تميمة من الماضي ».',
+      foot1: 'مشروع فريق Code Lab لليلة المعلوماتية 2026، تحدي CESI Arras « إعادة تميمة من الماضي ».',
       foot2: 'كود مفتوح المصدر برخصة MIT. خط Readex Pro برخصة SIL OFL.',
     },
   };
@@ -320,7 +326,7 @@
     const s = (T[lang] && T[lang][key]) || T.fr[key] || key;
     return s.replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : ''));
   };
-  /** Le même texte dans les trois langues (pour Nour, qui change de langue à chaud). */
+  /** Le même texte dans les trois langues (pour Loby, qui change de langue à chaud). */
   const all = (key, vars) => {
     const out = {};
     Object.keys(T).forEach((l) => {
@@ -332,7 +338,7 @@
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
 
   /* ------------------------------------------------------------------
-     2. Nour
+     2. Loby
      ------------------------------------------------------------------ */
   M.init({
     level: 'many',
@@ -350,7 +356,7 @@
         fr: 'Ici, vous décidez combien je parle. Vous pouvez aussi m’endormir d’un clic.',
         en: 'Here, you decide how much I talk. You can also put me to sleep in one click.',
         ar: 'هنا تقرر كم أتكلم. ويمكنك أيضًا أن تنوّمني بنقرة واحدة.' } },
-      { target: null, mood: 'happy', text: {
+      { target: null, mood: 'proud', text: {
         fr: 'C’est tout. Cliquez sur moi ou faites Alt+N quand vous voulez.',
         en: 'That’s all. Click me or press Alt+N whenever you like.',
         ar: 'هذا كل شيء. انقر عليّ أو اضغط Alt+N متى شئت.' } },
@@ -358,7 +364,7 @@
   });
 
   /* ------------------------------------------------------------------
-     3. Langue et thème (synchronisés avec Nour)
+     3. Langue et thème (synchronisés avec Loby)
      ------------------------------------------------------------------ */
   function applyLang(l) {
     lang = T[l] ? l : 'fr';
@@ -403,16 +409,18 @@
      4. Illustrations : la lampe du héros et les six expressions
      ------------------------------------------------------------------ */
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const heroArt = M.art(reduce ? 'idle' : 'sleep');
+  const heroArt = M.art(reduce ? 'calm' : 'sleeping', { sketch: 'boil' });
   $('#heroArt').appendChild(heroArt);
-  // Le seul moment chorégraphié de la page : la veilleuse s'allume.
+  // Le seul moment chorégraphié de la page : Loby se réveille, ravie de vous voir.
   setTimeout(() => {
     $('.hero').classList.add('is-lit');
-    heroArt.setAttribute('data-mood', M.getState().asleep ? 'sleep' : 'idle');
-  }, reduce ? 0 : 450);
-  // Le dessin du héros dort quand Nour dort.
-  M.on('sleep', () => heroArt.setAttribute('data-mood', 'sleep'));
-  M.on('wake', () => heroArt.setAttribute('data-mood', 'idle'));
+    if (M.getState().asleep) return;
+    heroArt.setAttribute('data-mood', 'happy');
+    setTimeout(() => heroArt.setAttribute('data-mood', 'calm'), 2600);
+  }, reduce ? 0 : 900);
+  // Le dessin du héros dort quand Loby dort.
+  M.on('sleep', () => heroArt.setAttribute('data-mood', 'sleeping'));
+  M.on('wake', () => heroArt.setAttribute('data-mood', 'happy'));
 
   $$('#moods li').forEach((li) => { $('.mood-art', li).appendChild(M.art(li.dataset.mood)); });
 
@@ -454,7 +462,7 @@
   syncSubmit();
 
   /* ------------------------------------------------------------------
-     6. Liste « À essayer » : elle se coche quand Nour remarque la chose
+     6. Liste « À essayer » : elle se coche quand Loby remarque la chose
      ------------------------------------------------------------------ */
   function check(id) {
     const li = $('#checklist li[data-check="' + id + '"]');
@@ -465,7 +473,7 @@
   }
 
   /* ------------------------------------------------------------------
-     7. Journal : ce que Nour a remarqué, et ce qu'elle a décidé
+     7. Journal : ce que Loby a remarqué, et ce qu'elle a décidé
      ------------------------------------------------------------------ */
   const entries = [];
   let pending = null;
@@ -559,7 +567,7 @@
   });
 
   /* ------------------------------------------------------------------
-     8. Réglages de la page (miroir de ceux de Nour)
+     8. Réglages de la page (miroir de ceux de Loby)
      ------------------------------------------------------------------ */
   const levelHelp = { many: 'helpMany', few: 'helpFew', demand: 'helpDemand' };
   function syncLevel() {
