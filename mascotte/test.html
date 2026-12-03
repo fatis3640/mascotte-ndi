@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loby — test</title>
+<link rel="stylesheet" href="loby.css">
+</head>
+<body>
+<form id="f" novalidate>
+  <p><label>Nom <input id="nom" name="nom" required></label></p>
+  <p><label>Email <input id="email" name="email" type="email" required></label></p>
+  <p><label>Mot de passe <input id="pwd" name="pwd" type="password" required minlength="8"></label></p>
+  <p><button type="submit">Envoyer</button></p>
+</form>
+
+<!-- Contrôles de test (étape 1) -->
+<p>
+  <button type="button" onclick="Loby.setState('idle')">idle</button>
+  <button type="button" onclick="Loby.setState('success')">success</button>
+</p>
+
+<script src="loby.js"></script>
+<script>Loby.init({ lang: 'fr', position: 'bottom-right' });</script>
+</body>
+</html>
