@@ -1,6 +1,6 @@
-Résultats : 82/82 tests réussis
+Résultats : 118/118 tests réussis
 
-✅ [1-États] Arrivée : compteur 2026 → 2046
+✅ [Clarté] Entrée directe : la mission et AÏRA visibles dès le chargement
 ✅ [1-États] Portail temporel au premier contact
 ✅ [1-États] Premier contact → état "welcome" + message
 ✅ [1-États] Premier contact passable (« Plus tard »)
@@ -74,11 +74,47 @@ Résultats : 82/82 tests réussis
 ✅ [5-Accessibilité] Texte de bulle ≥ 15 px
 ✅ [5-Accessibilité] Contraste AA ≥ 4.5:1 (pire : message d’erreur 9.09:1)
 ✅ [5-Accessibilité] Aucune dépendance au son (pas d’audio)
-✅ [5-Accessibilité] Mouvement réduit : arrivée statique (2046 direct)
 ✅ [5-Accessibilité] Mouvement réduit : pas de portail animé, message direct
 ✅ [5-Accessibilité] Mouvement réduit : 0 animation, état lisible en statique
 ✅ [5-Accessibilité] Arabe : RTL page + AÏRA à gauche
 ✅ [5-Accessibilité] Arabe : premier message traduit
 ✅ [5-Accessibilité] Changement de langue → page et AÏRA en anglais, LTR
 ✅ [Qualité] Aucune erreur JS (a11y/langues)
+✅ [Intelligence] Année « 46 » → AÏRA propose « Mettre 2046 » sans l’imposer
+✅ [Intelligence] Correction appliquée seulement après le clic, halo retiré
+✅ [Intelligence] Message trop court : AÏRA n’écrit jamais le message à la place du visiteur
+✅ [Intelligence] Code « orbit 46 » → proposition « Corriger en ORBIT-46 »
+✅ [Intelligence] Mauvais code, plaque jamais vue → « Aller à la plaque »
+✅ [Intelligence] « Aller à la plaque » : vraie navigation + focus sur l’objet
+✅ [Intelligence] Objet clé lu → AÏRA retient le code et propose de revenir au hall
+✅ [Intelligence] Retour au hall : le brouillon de capsule est conservé
+✅ [Intelligence] Mémoire de visite → « Remplir ORBIT-46 » (une étape économisée)
+✅ [Intelligence] Parcours complet → vraie réussite (capsule scellée)
+✅ [Qualité] Aucune erreur (parcours intelligent)
+✅ [Clarté] Parcours jury fermé par défaut (0/5)
+✅ [Parcours jury] Scénario « ctx » réellement joué et vérifié (✓)
+✅ [Parcours jury] Scénario « help » réellement joué et vérifié (✓)
+✅ [Parcours jury] Scénario « ctl » réellement joué et vérifié (✓)
+✅ [Parcours jury] Scénario « acc » réellement joué et vérifié (✓)
+✅ [Parcours jury] Scénario « orig » réellement joué et vérifié (✓)
+✅ [Parcours jury] Compteur 5/5
+✅ [Parcours jury] Contrôle : « 0 message automatique pendant le silence » mesuré
+✅ [Parcours jury] Le silence est levé après le scénario
+✅ [Clarté] Échap ferme les réglages sans congédier le message d’AÏRA
+✅ [4-Contrôle] Réglages (silence + niveau) conservés après rechargement
+✅ [Clarté] Langue : seule la langue courante est affichée
+✅ [Clarté] La flèche propose les deux autres langues
+✅ [5-Accessibilité] Passage en arabe depuis le menu → RTL + libellé « ع »
+✅ [Qualité] Aucune erreur (jury/réglages/langue)
+✅ [Affichage] 360px : aucun débordement horizontal, en-tête entier
+✅ [Affichage] 360px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus)
+✅ [Qualité] 360px : 0 erreur console, 0 fichier manquant
+✅ [Affichage] 768px : aucun débordement horizontal, en-tête entier
+✅ [Affichage] 768px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus)
+✅ [Qualité] 768px : 0 erreur console, 0 fichier manquant
+✅ [Affichage] 1280px : aucun débordement horizontal, en-tête entier
+✅ [Affichage] 1280px : la bulle et AÏRA ne recouvrent aucun élément
+✅ [Affichage] 1280px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus)
+✅ [Qualité] 1280px : 0 erreur console, 0 fichier manquant
+✅ [Qualité] Chargement : 207 ms, 181 Ko au total (< 1 s, < 250 Ko)
 ✅ [Intégration] Deux lignes suffisent : montage auto + notify sans config

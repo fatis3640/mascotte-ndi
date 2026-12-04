@@ -6,6 +6,7 @@
 <title>Museum 2046 · AÏRA, la fée du temps</title>
 <meta name="description" content="AÏRA, fée du temps venue de 2046, guide les visiteurs du Museum 2046.">
 <meta name="theme-color" content="#070d22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%23070d22%22 stroke=%22%23ffd36b%22 stroke-width=%223%22/%3E%3Cpath d=%22M16 9v7l4 3%22 stroke=%22%235ff0ff%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="demo/demo.css">
 <!-- Intégration d'AÏRA : 2 lignes -->
 <link rel="stylesheet" href="aira/aira.css">
@@ -14,35 +15,36 @@
 <body>
 <a class="skip" href="#view" data-t="skip">Aller au contenu</a>
 
-<!-- Écran d'arrivée : de 2026 à 2046 -->
-<section id="arrival" class="arrival" aria-labelledby="arr-title">
-  <div class="arr-langs" role="group" data-t-label="langs">
-    <button type="button" data-lang="fr" lang="fr">FR</button>
-    <button type="button" data-lang="en" lang="en">EN</button>
-    <button type="button" data-lang="ar" lang="ar">ع</button>
-  </div>
-  <div class="arr-core">
-    <p class="arr-kicker" data-t="arrKicker">Museum 2046</p>
-    <div class="arr-years" aria-hidden="true"><span class="arr-from">2026</span><span class="arr-arrow"></span><span class="arr-to" id="arr-to">2026</span></div>
-    <h1 id="arr-title" data-t="arrTitle">Le musée des réussites humaines</h1>
-    <p class="arr-sub" data-t="arrSub">Vous voyagez de 2026 à 2046. Quarante ans de découvertes vous attendent.</p>
-    <button type="button" id="enter" class="btn btn-main" data-t="enter">Entrer dans le musée</button>
-  </div>
-</section>
-
-<header class="top" hidden>
-  <a class="brand" href="#/map"><span class="brand-mark" aria-hidden="true"></span><span>Museum 2046</span></a>
-  <nav aria-label="Museum 2046" data-t-label="navLabel">
+<header class="top">
+  <a class="brand" href="#/hall"><span class="brand-mark" aria-hidden="true"></span><span>Museum 2046</span></a>
+  <nav aria-label="Navigation du musée" data-t-label="navLabel">
     <ul id="nav"></ul>
   </nav>
-  <div class="top-langs" role="group" data-t-label="langs">
-    <button type="button" data-lang="fr" lang="fr">FR</button>
-    <button type="button" data-lang="en" lang="en">EN</button>
-    <button type="button" data-lang="ar" lang="ar">ع</button>
+  <div class="tools">
+    <div class="pop-wrap">
+      <button type="button" class="tool tool-jury" id="jury-btn" aria-expanded="false" aria-controls="jury"><span data-t="jury">Parcours jury</span> <span class="count" id="jury-count">0/5</span></button>
+      <section class="pop pop-jury" id="jury" hidden aria-labelledby="jury-title">
+        <h2 class="pop-t" id="jury-title">Parcours jury</h2>
+        <div id="jury-body"></div>
+      </section>
+    </div>
+    <div class="pop-wrap">
+      <button type="button" class="tool tool-icon" id="set-btn" aria-expanded="false" aria-controls="settings" data-t-label="settingsBtn" aria-label="Réglages d’AÏRA">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg>
+      </button>
+      <section class="pop pop-set" id="settings" hidden aria-labelledby="settings-title">
+        <h2 class="pop-t" id="settings-title">Réglages d’AÏRA</h2>
+        <div id="settings-body" class="set-body"></div>
+      </section>
+    </div>
+    <div class="pop-wrap">
+      <button type="button" class="tool tool-lang" id="lang-btn" aria-expanded="false" aria-controls="lang-menu"><span id="lang-cur">FR</span><span class="caret" aria-hidden="true"></span></button>
+      <ul class="pop pop-lang" id="lang-menu" hidden></ul>
+    </div>
   </div>
 </header>
 
-<main id="view" class="view" tabindex="-1" hidden></main>
+<main id="view" class="view" tabindex="-1"></main>
 
 <script src="demo/demo.js"></script>
 </body>

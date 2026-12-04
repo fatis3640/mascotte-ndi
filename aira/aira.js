@@ -298,12 +298,14 @@
     const place = (id) => cfg.places[id || J.place] || null;
     const title = (id) => { id = id || J.place; return L((place(id) || {}).title) || J.titles[id] || id || ''; };
     const quiet = () => Prefs.get('muted') || Prefs.get('min') || ui.hidden();
+    const emit = (n, d) => { try { document.dispatchEvent(new CustomEvent(n, { detail: d })); } catch (e) { /* */ } };
 
     /* --- états --- */
     function setState(s, hold) {
       clearTimeout(stT);
       state = s;
       ui.state(s);
+      emit('aira:state', { state: s });
       if (hold) stT = setTimeout(() => setState(resting ? 'resting' : 'calm'), hold);
     }
 
@@ -323,6 +325,7 @@
       if (o.state) setState(o.state, o.hold);
       const acts = o.actions || [];
       ui.say(text, acts, o.kind || 'info', o.ttl || Math.max(lv().ttl, text.length * 70) + (acts.length ? 6000 : 0));
+      emit('aira:said', { kind: o.kind || 'info', user: !!o.user, text });
       return true;
     }
     function flush() {
@@ -394,6 +397,11 @@
       const known = pl && pl.exhibits && pl.exhibits.find((x) => x.id === d.id);
       const name = L(d.title) || L(known && known.title) || d.id;
       const all = pl && pl.exhibits && pl.exhibits.length && pl.exhibits.every((x) => has(J.exhibits, x.id));
+      // Objet clé (d.note) : AÏRA le retient et propose la suite, dès le niveau « Équilibrée ».
+      if (d.note && lv().next) {
+        const n = d.next ? { text: L(d.next.text), sel: d.next.target } : nextStep();
+        return speak(L(d.note) + ' ' + t('then') + ' ' + n.text, { kind: 'note', fresh: true, state: 'happy', hold: 1800, actions: goAct(n) });
+      }
       if (all && lv().roomDone) {
         const n = nextStep();
         return speak(t('roomDone', title()) + ' ' + t('then') + ' ' + n.text, { kind: 'roomDone', fresh: true, state: 'happy', hold: 1600, actions: goAct(n) });
@@ -417,9 +425,18 @@
 
     function failMsg() {
       const d = failure, l = L(d.label) || t('field');
-      return t('fail.' + d.reason, l) + ' ' + (d.message ? L(d.message) : t('fix.' + d.reason, d));
+      return t('fail.' + d.reason, l) + ' ' + (d.message ? L(d.message) : t('fix.' + d.reason, d)) + (d.fix && d.fix.text ? ' ' + L(d.fix.text) : '');
     }
-    const showAct = () => (failure && failure.field && ui.exists(failure.field) ? [{ label: t('ui.show'), run: () => ui.focus(failure.field) }] : []);
+    // d.fix = { label, text, run } : correction sûre proposée par la page ; elle ne s'applique qu'après un clic.
+    const showAct = () => {
+      const a = [];
+      if (failure && failure.fix && typeof failure.fix.run === 'function') {
+        const f = failure.fix;
+        a.push({ label: L(f.label) || t('ui.show'), run: () => { f.run(); fieldEdited(); emit('aira:fixed', { field: failure && failure.field }); } });
+      }
+      if (failure && failure.field && ui.exists(failure.field)) a.push({ label: t('ui.show'), run: () => ui.focus(failure.field) });
+      return a;
+    };
     function failed(d) {
       failure = Object.assign({}, d, { reason: I18N.fr.fail[d.reason] ? d.reason : 'generic' });
       setState('worried', 20000);
@@ -732,6 +749,7 @@
         if (!menu.hidden && e.relatedTarget && !root.contains(e.relatedTarget)) closeMenu();
       });
       addEventListener('scroll', placeRing, { passive: true, capture: true });
+      document.addEventListener('focusin', () => { if (speaking()) setTimeout(keepClear, 60); });
       addEventListener('resize', placeRing);
       Prefs.on(() => { if (!menu.hidden) syncMenu(); });
       blink();
@@ -815,6 +833,28 @@
         hush();
       };
       hideT = setTimeout(check, ttl);
+      setTimeout(keepClear, 340);
+    }
+    // Ce qui compte (élément désigné ou champ actif) ne doit jamais rester sous la bulle ni sous AÏRA : on fait défiler la page.
+    function keepClear() {
+      const a = document.activeElement;
+      const n = ringEl || (a && a !== document.body && !root.contains(a) && a.matches('input, textarea, select, button, a[href], [tabindex]') ? a : null);
+      if (!n || !visible(n)) return;
+      const r = n.getBoundingClientRect();
+      // Caché par un élément de la page (en-tête collant…) : on le ramène au centre de l'écran.
+      const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (over && over !== n && !n.contains(over) && !root.contains(over) && !over.contains(n)) {
+        n.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+        return;
+      }
+      const blocks = [btn.getBoundingClientRect()];
+      if (speaking()) blocks.push(bubble.getBoundingClientRect());
+      const hit = blocks.filter((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+      if (!hit.length) return;
+      const top = Math.min.apply(null, hit.map((b) => b.top));
+      const dy = r.bottom - top + 14;
+      if (r.top - dy < 70) return;                  // pas de place au-dessus : on ne cache pas l'en-tête
+      window.scrollBy({ top: dy, behavior: reduced() ? 'auto' : 'smooth' });
     }
     function hush() {
       clearTimeout(hideT);
@@ -853,6 +893,7 @@
       if (r.top < 0 || r.bottom > innerHeight) n.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
       placeRing();
       ring.classList.remove('is-on'); void ring.offsetWidth; ring.classList.add('is-on');
+      setTimeout(keepClear, 420);
       clearTimeout(ringT);
       if (mode !== 'warn') ringT = setTimeout(unring, 9000);
       return true;

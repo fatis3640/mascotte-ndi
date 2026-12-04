@@ -1,11 +1,17 @@
 """Tests de bout en bout d'AÏRA sur la démo réelle (Chrome headless via Playwright).
 Usage : python tests/run_tests.py   (pip install playwright ; Chrome ou Edge installé)
-Écrit le rapport dans tests/resultats.txt."""
-import pathlib, sys, json
+La démo est servie en HTTP local (comme GitHub Pages). Écrit le rapport dans tests/resultats.txt."""
+import pathlib, sys, json, threading, functools, time
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = (ROOT / 'index.html').as_uri()
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/'
+URL = BASE + 'index.html' 
 results = []
 
 def check(group, name, ok, detail=''):
@@ -27,14 +33,16 @@ with sync_playwright() as pw:
     except Exception:
         browser = pw.chromium.launch(channel='msedge')
 
-    def fresh(reduced=False, qs=''):
-        ctx = browser.new_context(viewport={'width': 1280, 'height': 820}, reduced_motion='reduce' if reduced else 'no-preference')
+    def fresh(reduced=False, qs='', size=(1280, 820), wait=200):
+        ctx = browser.new_context(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce' if reduced else 'no-preference')
         page = ctx.new_page()
         page.errors = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
+        page.on('console', lambda m: page.errors.append('console: ' + m.text) if m.type == 'error' else None)
+        page.on('requestfailed', lambda r: page.errors.append('missing: ' + r.url))
         page.clock.install()
         page.goto(URL + qs)
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(wait)
         return ctx, page
 
     def bub(page):
@@ -43,8 +51,7 @@ with sync_playwright() as pw:
     state = lambda page: page.evaluate('Aira.state')
     ring_on = lambda page: page.evaluate("document.querySelector('.aira-ring').classList.contains('is-on')")
 
-    def enter(page, wait=2300):
-        page.click('#enter')
+    def enter(page, wait=2300):   # plus d'écran d'accueil : AÏRA apparaît dès le chargement
         page.wait_for_timeout(wait)
 
     def menu(page, label):
@@ -54,9 +61,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(900)
 
     # ================= 1. Originale & intégrée : 8 états, transitions =================
-    ctx, p = fresh()
-    check('1-États', 'Arrivée : compteur 2026 → 2046', p.wait_for_function("document.getElementById('arr-to').textContent === '2046'", timeout=5000) is not None)
-    p.click('#enter'); p.wait_for_timeout(250)
+    ctx, p = fresh(wait=250)
+    check('Clarté', 'Entrée directe : la mission et AÏRA visibles dès le chargement', p.is_visible('#capsule') and p.is_visible('.aira-btn') and not p.query_selector('#arrival'))
     check('1-États', 'Portail temporel au premier contact', p.evaluate("document.querySelector('.aira').classList.contains('is-portal')"))
     p.wait_for_timeout(2100)
     b = bub(p)
@@ -88,7 +94,7 @@ with sync_playwright() as pw:
     check('3-Mémoire', 'Mémoire : objets découverts', p.evaluate('Aira.journey.exhibits.length') == 3)
 
     # Mission : vraie erreur puis vraie réussite
-    p.click('#nav-mission'); p.wait_for_timeout(400)
+    p.click('#nav-hall'); p.wait_for_timeout(400)
     p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
     b = bub(p)
     check('2-Contexte', 'action_failed (vide) : explication + champ nommé', state(p) == 'worried' and 'Année d’ouverture' in b['text'] and 'vide' in b['text'], b)
@@ -124,7 +130,7 @@ with sync_playwright() as pw:
     b1 = bub(p)['text']
     menu(p, 'explain')
     b2 = bub(p)['text']
-    check('3-Aide', '« Explique ce lieu » : explication réelle, puis « Rappel » sans répéter', 'Trois champs' in b1 and b2.startswith('Rappel'), (b1[:40], b2[:40]))
+    check('3-Aide', '« Explique ce lieu » : explication réelle, puis « Rappel » sans répéter', 'Le hall réunit' in b1 and b2.startswith('Rappel'), (b1[:40], b2[:40]))
     menu(p, 'next')
     b = bub(p)
     check('3-Aide', '« Et ensuite ? » : suggestion + ce qui reste', 'Il reste' in b['text'], b)
@@ -138,7 +144,7 @@ with sync_playwright() as pw:
     before = p.evaluate('location.hash')
     p.click('.aira-act'); p.wait_for_timeout(400)
     check('3-Aide', 'Bouton « Y aller » : navigation réelle', p.evaluate('location.hash') != before, (before, p.evaluate('location.hash')))
-    p.click('#nav-mission'); p.wait_for_timeout(300)
+    p.click('#nav-hall'); p.wait_for_timeout(300)
     p.click('#cap-again'); p.wait_for_timeout(200)
     menu(p, 'assist')
     b = bub(p)
@@ -146,7 +152,7 @@ with sync_playwright() as pw:
     check('3-Aide', 'Aucun bouton factice : 5 aides branchées', p.evaluate("document.querySelectorAll('.aira-menu [data-help]').length") == 5)
 
     # Inactivité : une fois par lieu, jamais pendant une lecture
-    p.click('#nav-map'); p.wait_for_timeout(300); p.keyboard.press('Escape')
+    p.click('#nav-hall'); p.wait_for_timeout(300); p.keyboard.press('Escape')
     p.mouse.move(5, 5)
     p.clock.fast_forward(47000); p.wait_for_timeout(300)
     b = bub(p)
@@ -164,7 +170,7 @@ with sync_playwright() as pw:
     p.mouse.move(300, 300); p.wait_for_timeout(200)
     check('1-États', 'Activité → réveil (calm)', state(p) == 'calm', state(p))
     j = p.evaluate('Aira.journey')
-    check('3-Mémoire', 'Mémoire : lieu actuel/précédent, salles, missions, explications', j['place'] == 'climat' and j['prev'] == 'map' and 'capsule' in j['tasks'] and 'mission' in j['explained'], j)
+    check('3-Mémoire', 'Mémoire : lieu actuel/précédent, salles, missions, explications', j['place'] == 'climat' and j['prev'] == 'hall' and 'capsule' in j['tasks'] and 'hall' in j['explained'], j)
     stored = p.evaluate("sessionStorage.getItem('aira:journey') !== null && localStorage.getItem('aira:journey') === null")
     check('3-Mémoire', 'Mémoire en sessionStorage uniquement', stored)
     p.click('#nav-end'); p.wait_for_timeout(400)
@@ -179,8 +185,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # Passer le portail
-    ctx, p = fresh()
-    p.click('#enter'); p.wait_for_timeout(200); p.keyboard.press('Escape'); p.wait_for_timeout(150)
+    ctx, p = fresh(); p.keyboard.press('Escape'); p.wait_for_timeout(150)
     check('Créativité', 'Portail passable (Échap) → message immédiat', not p.evaluate("document.querySelector('.aira').classList.contains('is-portal')") and bub(p)['kind'] == 'first')
     ctx.close()
 
@@ -199,7 +204,7 @@ with sync_playwright() as pw:
     p.keyboard.press('Escape')
     p.click('#nav-ia'); p.wait_for_timeout(300)
     check('4-Contrôle', 'Silence : pas d’intro de salle', bub(p)['kind'] is None, bub(p))
-    p.click('#nav-mission'); p.wait_for_timeout(300); p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
+    p.click('#nav-hall'); p.wait_for_timeout(300); p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
     check('4-Contrôle', 'Silence : erreur → visage seulement, ni bulle ni halo', bub(p)['kind'] is None and not ring_on(p) and state(p) == 'worried')
     p.mouse.move(3, 3); p.clock.fast_forward(60000); p.wait_for_timeout(300)
     check('4-Contrôle', 'Silence : pas de message d’inactivité', bub(p)['kind'] is None)
@@ -257,7 +262,7 @@ with sync_playwright() as pw:
 
     # ================= 5. Accessibilité =================
     ctx, p = fresh(); enter(p); p.keyboard.press('Escape')
-    p.click('#nav-map'); p.wait_for_timeout(200)
+    p.click('#nav-hall'); p.wait_for_timeout(200)
     p.keyboard.press('Alt+a'); p.wait_for_timeout(100)
     check('5-Accessibilité', 'Alt+A amène le focus sur AÏRA', p.evaluate("document.activeElement === document.querySelector('.aira-btn')"))
     p.keyboard.press('Enter'); p.wait_for_timeout(200)
@@ -288,9 +293,7 @@ with sync_playwright() as pw:
     check('5-Accessibilité', 'Aucune dépendance au son (pas d’audio)', p.evaluate("!document.querySelector('audio, video') && !('speechSynthesis' in window && speechSynthesis.speaking)"))
     ctx.close()
 
-    ctx, p = fresh(reduced=True)
-    check('5-Accessibilité', 'Mouvement réduit : arrivée statique (2046 direct)', p.evaluate("document.getElementById('arr-to').textContent") == '2046')
-    p.click('#enter'); p.wait_for_timeout(250)
+    ctx, p = fresh(reduced=True, wait=250)
     check('5-Accessibilité', 'Mouvement réduit : pas de portail animé, message direct', not p.evaluate("document.querySelector('.aira').classList.contains('is-portal')") and bub(p)['kind'] == 'first')
     p.evaluate("Aira.notify('task_completed', {task: 'x', title: 'Test'})"); p.wait_for_timeout(200)
     anims = p.evaluate("document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.aira')).length")
@@ -304,16 +307,112 @@ with sync_playwright() as pw:
     check('5-Accessibilité', 'Arabe : RTL page + AÏRA à gauche', d == ['rtl', 'rtl', True], d)
     check('5-Accessibilité', 'Arabe : premier message traduit', 'آيرا' in bub(p)['text'], bub(p))
     p.evaluate("Aira.setLang('en')"); p.wait_for_timeout(200)
-    check('5-Accessibilité', 'Changement de langue → page et AÏRA en anglais, LTR', p.evaluate("document.documentElement.dir === 'ltr' && document.querySelector('#nav-map').textContent === 'Map'"))
+    check('5-Accessibilité', 'Changement de langue → page et AÏRA en anglais, LTR', p.evaluate("document.documentElement.dir === 'ltr' && document.querySelector('#jury-btn [data-t]').textContent === 'Jury tour'"))
     check('Qualité', 'Aucune erreur JS (a11y/langues)', not p.errors, p.errors)
+    ctx.close()
+
+    # ================= Intelligence en action : corrections sûres, mémoire, reprise =================
+    acts_of = lambda page: page.evaluate("[...document.querySelectorAll('.aira-bubble.is-on .aira-act')].map(x => x.textContent)")
+    def submit(page):
+        page.click('#capsule button[type=submit]'); page.wait_for_timeout(300)
+    ctx, p = fresh(); enter(p); p.keyboard.press('Escape')
+    p.fill('#cap-year', '46'); submit(p)
+    a = acts_of(p)
+    check('Intelligence', 'Année « 46 » → AÏRA propose « Mettre 2046 » sans l’imposer', 'Mettre 2046' in a and p.input_value('#cap-year') == '46', a)
+    p.click('.aira-act >> text=Mettre 2046'); p.wait_for_timeout(200)
+    check('Intelligence', 'Correction appliquée seulement après le clic, halo retiré', p.input_value('#cap-year') == '2046' and not ring_on(p))
+    p.fill('#cap-msg', 'court'); submit(p)
+    b, a = bub(p), acts_of(p)
+    check('Intelligence', 'Message trop court : AÏRA n’écrit jamais le message à la place du visiteur', 'jamais à ta place' in b['text'] and a == ['Montrer le champ'], (b, a))
+    msg = 'Bonjour 2046, ici la Nuit de l’Info !'
+    p.fill('#cap-msg', msg); p.fill('#cap-code', 'orbit 46'); submit(p)
+    a = acts_of(p)
+    check('Intelligence', 'Code « orbit 46 » → proposition « Corriger en ORBIT-46 »', 'Corriger en ORBIT-46' in a, a)
+    p.fill('#cap-code', 'ZZZZZ-99'); submit(p)
+    a = acts_of(p)
+    check('Intelligence', 'Mauvais code, plaque jamais vue → « Aller à la plaque »', 'Aller à la plaque' in a and 'plaque' in bub(p)['text'], a)
+    p.click('.aira-act >> text=Aller à la plaque'); p.wait_for_timeout(700)
+    check('Intelligence', '« Aller à la plaque » : vraie navigation + focus sur l’objet', p.evaluate("location.hash === '#/room/mars' && document.activeElement.id === 'ex-mars-3'"))
+    p.keyboard.press('Escape'); p.click('#ex-mars-3'); p.wait_for_timeout(300)
+    b = bub(p)
+    check('Intelligence', 'Objet clé lu → AÏRA retient le code et propose de revenir au hall', b['kind'] == 'note' and 'ORBIT-46' in b['text'] and 'hall' in b['text'], b)
+    p.click('.aira-act'); p.wait_for_timeout(700)
+    check('Intelligence', 'Retour au hall : le brouillon de capsule est conservé', p.evaluate('location.hash') == '#/hall' and p.input_value('#cap-msg') == msg and p.input_value('#cap-code') == 'ZZZZZ-99')
+    submit(p)
+    a = acts_of(p)
+    check('Intelligence', 'Mémoire de visite → « Remplir ORBIT-46 » (une étape économisée)', 'Remplir ORBIT-46' in a and 'souviens' in bub(p)['text'], a)
+    p.click('.aira-act >> text=Remplir ORBIT-46'); p.wait_for_timeout(200); submit(p)
+    check('Intelligence', 'Parcours complet → vraie réussite (capsule scellée)', p.is_visible('.sealed') and bub(p)['kind'] == 'done')
+    check('Qualité', 'Aucune erreur (parcours intelligent)', not p.errors, p.errors)
+    ctx.close()
+
+    # ================= Parcours jury, réglages, langue =================
+    ctx, p = fresh(); enter(p); p.keyboard.press('Escape')
+    check('Clarté', 'Parcours jury fermé par défaut (0/5)', p.is_hidden('#jury') and p.text_content('#jury-count') == '0/5')
+    for k, w in (('ctx', 1500), ('help', 1800), ('ctl', 3500), ('acc', 600), ('orig', 9000)):
+        if p.is_hidden('#jury'): p.click('#jury-btn'); p.wait_for_timeout(200)
+        p.click(f'[data-jury="{k}"]'); p.wait_for_timeout(w)
+        p.click('#jury-btn'); p.wait_for_timeout(200)
+        ok = p.evaluate(f"document.querySelector('[data-jury=\"{k}\"]').closest('li').classList.contains('is-ok')")
+        check('Parcours jury', f'Scénario « {k} » réellement joué et vérifié (✓)', ok)
+        p.click('#jury-btn'); p.wait_for_timeout(100)
+    check('Parcours jury', 'Compteur 5/5', p.text_content('#jury-count') == '5/5', p.text_content('#jury-count'))
+    p.click('#jury-btn'); p.wait_for_timeout(150)
+    check('Parcours jury', 'Contrôle : « 0 message automatique pendant le silence » mesuré', '0 message' in p.text_content('#jury'), p.text_content('#jury'))
+    p.keyboard.press('Escape'); p.wait_for_timeout(100)
+    check('Parcours jury', 'Le silence est levé après le scénario', p.evaluate('Aira.prefs.muted') is False)
+    menu(p, 'where')
+    p.click('#set-btn'); p.wait_for_timeout(200)
+    p.keyboard.press('Escape'); p.wait_for_timeout(100)
+    check('Clarté', 'Échap ferme les réglages sans congédier le message d’AÏRA', p.is_hidden('#settings') and bub(p)['kind'] == 'help' and p.evaluate("document.activeElement.id") == 'set-btn')
+    p.click('#set-btn'); p.wait_for_timeout(200)
+    p.click('label:has(#set-muted)'); p.check('input[name=set-level][value="2"]'); p.wait_for_timeout(100)
+    p.reload(); p.wait_for_timeout(400)
+    p.click('#set-btn'); p.wait_for_timeout(200)
+    check('4-Contrôle', 'Réglages (silence + niveau) conservés après rechargement', p.evaluate('Aira.prefs.muted && Aira.prefs.level === 2') and p.is_checked('#set-muted'))
+    p.click('label:has(#set-muted)'); p.keyboard.press('Escape')
+    check('Clarté', 'Langue : seule la langue courante est affichée', p.text_content('#lang-cur') == 'FR' and p.is_hidden('#lang-menu'))
+    p.click('#lang-btn'); p.wait_for_timeout(150)
+    opts = p.evaluate("[...document.querySelectorAll('#lang-menu button')].map(b => b.textContent)")
+    check('Clarté', 'La flèche propose les deux autres langues', opts == ['English', 'العربية'], opts)
+    p.click('#lang-menu [data-lang="ar"]'); p.wait_for_timeout(250)
+    check('5-Accessibilité', 'Passage en arabe depuis le menu → RTL + libellé « ع »', p.evaluate("document.documentElement.dir") == 'rtl' and p.text_content('#lang-cur') == 'ع')
+    check('Qualité', 'Aucune erreur (jury/réglages/langue)', not p.errors, p.errors)
+    ctx.close()
+
+    # ================= Affichage 360 / 768 / 1280 =================
+    for (w, h, lg) in ((360, 740, 'ar'), (768, 1024, 'en'), (1280, 820, 'fr')):
+        ctx, p = fresh(size=(w, h), qs='?lang=' + lg); enter(p, 2600)
+        ov = p.evaluate('document.documentElement.scrollWidth - innerWidth')
+        out = p.evaluate("""[...document.querySelectorAll('.brand, .tools button')].filter(n => { const r = n.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + .5; }).length""")
+        check('Affichage', f'{w}px : aucun débordement horizontal, en-tête entier', ov <= 0 and out == 0, (ov, out))
+        if w >= 1100:
+            hit = p.evaluate("""(() => { const b = document.querySelector('.aira-bubble').getBoundingClientRect(), a = document.querySelector('.aira-btn').getBoundingClientRect();
+              return [...document.querySelectorAll('.view h1, .view p, .view label, .view input, .view textarea, .view button, .view a')].filter(n => { const r = n.getBoundingClientRect();
+                return [b, a].some(z => r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top); }).length; })()""")
+            check('Affichage', f'{w}px : la bulle et AÏRA ne recouvrent aucun élément', hit == 0, hit)
+        p.keyboard.press('Escape')
+        p.fill('#cap-msg', 'x'); p.fill('#cap-year', ''); p.click('#capsule button[type=submit]'); p.wait_for_timeout(1200)
+        free = p.evaluate("""(() => { const f = document.getElementById('cap-year'), r = f.getBoundingClientRect();
+            return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === f; })()""")
+        check('Affichage', f'{w}px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus)', free)
+        check('Qualité', f'{w}px : 0 erreur console, 0 fichier manquant', not p.errors, p.errors)
+        ctx.close()
+
+    # Vitesse de chargement (serveur local, sans cache)
+    ctx = browser.new_context(); p = ctx.new_page(); p.goto(URL); p.wait_for_load_state('load'); p.wait_for_timeout(300)
+    perf = p.evaluate("""(() => { const n = performance.getEntriesByType('navigation')[0];
+        const kb = performance.getEntriesByType('resource').reduce((s, r) => s + (r.encodedBodySize || r.transferSize || 0), n.encodedBodySize || 0) / 1024;
+        return [Math.round(n.loadEventEnd), Math.round(kb)]; })()""")
+    check('Qualité', f'Chargement : {perf[0]} ms, {perf[1]} Ko au total (< 1 s, < 250 Ko)', perf[0] < 1000 and perf[1] < 250, perf)
     ctx.close()
 
     # Intégration en 2 lignes sur une page vierge
     ctx = browser.new_context(); p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
-    p.goto((ROOT / 'tests').as_uri())
-    p.set_content(f"""<!DOCTYPE html><html lang="en"><head><link rel="stylesheet" href="{(ROOT / 'aira/aira.css').as_uri()}">
-      <script src="{(ROOT / 'aira/aira.js').as_uri()}"></script></head><body><h1>Other app</h1></body></html>""")
+    p.goto(BASE + 'tests/')
+    p.set_content(f"""<!DOCTYPE html><html lang="en"><head><link rel="stylesheet" href="{BASE}aira/aira.css">
+      <script src="{BASE}aira/aira.js"></script></head><body><h1>Other app</h1></body></html>""")
     p.wait_for_timeout(2900)
     ok = p.evaluate("!!document.querySelector('.aira') && Aira.lang === 'en'")
     p.evaluate("Aira.notify('page_changed', {page: 'x', title: 'X'}); Aira.notify('action_failed', {reason: 'required', label: 'Email'})")
@@ -321,6 +420,7 @@ with sync_playwright() as pw:
     check('Intégration', 'Deux lignes suffisent : montage auto + notify sans config', ok and 'Email' in bub(p)['text'] and not errs, (ok, bub(p), errs))
     ctx.close()
     browser.close()
+srv.shutdown()
 
 passed = sum(1 for r in results if r[2])
 lines = [f'Résultats : {passed}/{len(results)} tests réussis', '']
