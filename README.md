@@ -31,7 +31,7 @@ Une interface simple, et le corps d'AÏRA dit tout :
 
 ## Lancer
 
-Ouvrir `index.html`, ou servir le dossier (`python -m http.server`). Il n'y a ni build ni dépendance.
+Servir le dossier (`python -m http.server`) puis ouvrir http://localhost:8000. Il n'y a ni build ni dépendance. Le site est le Museum 2046 (pages `index.html` et `pages/`), avec AÏRA sur chaque page. L'ancienne démo autonome est conservée dans la branche `backup-standalone` (les tests de `tests/` la visent).
 Tests : `pip install playwright`, puis `python tests/run_tests.py` (Chrome ou Edge doit être installé). Résultats dans [TESTS.md](TESTS.md). Scénario de présentation dans [JURY.md](JURY.md).
 
 ## Intégration en 2 lignes
@@ -52,7 +52,7 @@ Aira.notify('action_failed',  { field: '#cap-code', reason: 'pattern', label: 'C
 Aira.notify('user_idle');  Aira.notify('help_requested');
 ```
 
-Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lieux, les objets et les missions lui sont passés par `Aira.init({ places, order, tasks })`. Voir [demo/demo.js](demo/demo.js).
+Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lieux, les objets et les missions lui sont passés par `Aira.init({ places, order, tasks })`. Dans le Museum 2046, ce câblage est fait par [aira/museum.js](aira/museum.js) : premier contact, salle ou année choisie (message propre au lieu), réussite (idée envoyée au Labo du futur, visite guidée terminée), erreur de formulaire, inactivité. Le bouton « Demander à AÏRA » d'une pièce lance « Explique ce lieu ».
 
 ## API
 

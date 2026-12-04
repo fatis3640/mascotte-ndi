@@ -3,6 +3,9 @@
    Chaque état (data-state) ne change que des transformations et des
    opacités : les transitions entre états restent fluides.
    ===================================================================== */
+/* Police d'AÏRA (fournie avec elle) */
+@font-face { font-family: "Readex Pro"; src: url(../assets/fonts/readex-pro-latin.woff2) format("woff2"); font-weight: 160 700; font-display: swap; }
+@font-face { font-family: "Readex Pro"; src: url(../assets/fonts/readex-pro-arabic.woff2) format("woff2"); font-weight: 160 700; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; font-display: swap; }
 .aira {
   --aira-size: 104px;
   --ink: #f2fbff;

@@ -1,0 +1,146 @@
+/* MUSEUM 2046 — design tokens & themes
+   Every colour in the interface comes from these variables so that switching
+   theme (or high-contrast mode) updates the whole museum at once. */
+
+@font-face { font-family: 'Sora'; font-weight: 400; font-display: swap; src: url('../assets/fonts/sora-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Sora'; font-weight: 600; font-display: swap; src: url('../assets/fonts/sora-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Sora'; font-weight: 700; font-display: swap; src: url('../assets/fonts/sora-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Sora'; font-weight: 400; font-display: swap; src: url('../assets/fonts/sora-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Sora'; font-weight: 600; font-display: swap; src: url('../assets/fonts/sora-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Sora'; font-weight: 700; font-display: swap; src: url('../assets/fonts/sora-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Manrope'; font-weight: 400; font-display: swap; src: url('../assets/fonts/manrope-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Manrope'; font-weight: 500; font-display: swap; src: url('../assets/fonts/manrope-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Manrope'; font-weight: 700; font-display: swap; src: url('../assets/fonts/manrope-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Manrope'; font-weight: 400; font-display: swap; src: url('../assets/fonts/manrope-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Manrope'; font-weight: 500; font-display: swap; src: url('../assets/fonts/manrope-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Manrope'; font-weight: 700; font-display: swap; src: url('../assets/fonts/manrope-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 500; font-display: swap; src: url('../assets/fonts/alexandria-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 700; font-display: swap; src: url('../assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Plex Arabic'; font-weight: 400; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Plex Arabic'; font-weight: 500; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Plex Arabic'; font-weight: 700; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --bg-2: #f5faff;
+  --surface: #ffffff;
+  --surface-2: #f5faff;
+  --glass: rgba(255, 255, 255, .72);
+  --glass-strong: rgba(255, 255, 255, .9);
+  --line: #e2edf5;
+  --line-strong: #c9deed;
+  --control-line: #7a98b1;
+
+  --ink: #0f2942;
+  --muted: #56687e;          /* secondary text (#64748B darkened slightly for AA on tinted areas) */
+  --sky: #38bdf8;
+  --sky-light: #7dd3fc;
+  --primary: #0ea5e9;
+  --primary-text: #0369a1;   /* AA-compliant blue for text and links */
+  --on-primary: #ffffff;
+  --btn-from: #075985;
+  --btn-to: #0377b5;
+
+  --ok: #046c4e;
+  --ok-bg: #e7f8f1;
+  --imagine: #5b3fc4;
+  --imagine-bg: #f1edff;
+  --danger: #b42318;
+  --danger-bg: #fef0ee;
+
+  --grad-hero: radial-gradient(120% 90% at 80% 0%, #d7f0ff 0%, rgba(215, 240, 255, 0) 55%),
+               radial-gradient(90% 70% at 0% 100%, #e6f6ff 0%, rgba(230, 246, 255, 0) 60%),
+               linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+  --grad-sky: linear-gradient(135deg, #7dd3fc 0%, #0ea5e9 100%);
+  --grad-soft: linear-gradient(160deg, #ffffff 0%, #eaf7ff 100%);
+  --grad-title: linear-gradient(115deg, #0f2942 20%, #0369a1 65%, #0284c7 100%);
+  --glow: rgba(56, 189, 248, .28);
+
+  --shadow-sm: 0 1px 2px rgba(15, 41, 66, .05), 0 4px 14px rgba(15, 41, 66, .05);
+  --shadow-md: 0 2px 6px rgba(15, 41, 66, .05), 0 18px 40px -12px rgba(14, 116, 184, .18);
+  --shadow-lg: 0 6px 14px rgba(15, 41, 66, .06), 0 40px 80px -24px rgba(14, 116, 184, .32);
+
+  --font-display: 'Sora', 'Alexandria', system-ui, sans-serif;
+  --font-body: 'Manrope', 'Plex Arabic', system-ui, sans-serif;
+
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 32px;
+
+  --space-1: .5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --section: clamp(4.5rem, 10vw, 8.5rem);
+
+  --nav-h: 76px;
+  --wrap: 1240px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+:root[lang='ar'] {
+  --font-display: 'Alexandria', 'Sora', system-ui, sans-serif;
+  --font-body: 'Plex Arabic', 'Manrope', system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #071524;
+  --bg-2: #0a1c30;
+  --surface: #0e233a;
+  --surface-2: #122b46;
+  --glass: rgba(10, 28, 48, .72);
+  --glass-strong: rgba(12, 31, 52, .94);
+  --line: #1e3a58;
+  --line-strong: #2c5074;
+  --control-line: #5b83a8;
+
+  --ink: #eaf6ff;
+  --muted: #a9c0d6;
+  --primary-text: #7dd3fc;
+  --on-primary: #ffffff;
+  --btn-from: #075985;
+  --btn-to: #0377b5;
+
+  --ok: #6ee7b7;
+  --ok-bg: #0d3430;
+  --imagine: #c9b8ff;
+  --imagine-bg: #251f4d;
+  --danger: #ffa89d;
+  --danger-bg: #41201f;
+
+  --grad-hero: radial-gradient(110% 80% at 80% 0%, rgba(14, 165, 233, .26) 0%, rgba(14, 165, 233, 0) 55%),
+               radial-gradient(90% 70% at 0% 100%, rgba(56, 189, 248, .14) 0%, rgba(56, 189, 248, 0) 60%),
+               linear-gradient(180deg, #071524 0%, #0a1c30 100%);
+  --grad-soft: linear-gradient(160deg, #0e233a 0%, #11304f 100%);
+  --grad-title: linear-gradient(115deg, #ffffff 15%, #bfe8ff 55%, #38bdf8 100%);
+  --glow: rgba(56, 189, 248, .22);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .22);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, .3), 0 18px 40px -12px rgba(0, 0, 0, .55);
+  --shadow-lg: 0 6px 14px rgba(0, 0, 0, .3), 0 40px 80px -24px rgba(0, 0, 0, .75);
+}
+
+:root[data-contrast='high'] {
+  --muted: #1d3147;
+  --line: #5d7a93;
+  --line-strong: #2f4a63;
+  --primary-text: #034a73;
+  --glass: rgba(255, 255, 255, .97);
+  --glass-strong: #ffffff;
+}
+:root[data-theme='dark'][data-contrast='high'] {
+  --muted: #e0eefb;
+  --line: #6f98bf;
+  --line-strong: #a5c8e8;
+  --primary-text: #b3e5ff;
+  --glass: rgba(5, 16, 28, .97);
+  --glass-strong: #05101c;
+}
+
+:root[data-text='lg'] { font-size: 112.5%; }
+:root[data-text='xl'] { font-size: 128%; }
