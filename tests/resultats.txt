@@ -1,0 +1,84 @@
+Résultats : 82/82 tests réussis
+
+✅ [1-États] Arrivée : compteur 2026 → 2046
+✅ [1-États] Portail temporel au premier contact
+✅ [1-États] Premier contact → état "welcome" + message
+✅ [1-États] Premier contact passable (« Plus tard »)
+✅ [1-États] Transitions CSS entre états (bras, ailes, visage)
+✅ [2-Contexte] room_entered : message propre à la salle Web
+✅ [2-Contexte] room_entered : message différent pour la salle IA
+✅ [2-Contexte] Pas de répétition de l’intro au retour (niveau équilibré)
+✅ [2-Contexte] Salle terminée → félicitation + étape suivante
+✅ [3-Mémoire] Mémoire : objets découverts
+✅ [2-Contexte] action_failed (vide) : explication + champ nommé
+✅ [2-Contexte] action_failed : halo sur le champ fautif
+✅ [3-Aide] Le halo ne couvre pas le champ (clic possible au centre)
+✅ [2-Contexte] Le formulaire marque aria-invalid
+✅ [2-Contexte] Plage invalide → « entre 2027 et 2046 »
+✅ [2-Contexte] Champ corrigé → halo retiré, visage apaisé
+✅ [2-Contexte] Message trop court → nombre exact de caractères
+✅ [2-Contexte] Mauvais code → indice (plaque de la salle Mars)
+✅ [2-Contexte] task_completed → état "happy" + bravo + étape suivante
+✅ [2-Contexte] Succès réel : capsule scellée affichée
+✅ [3-Aide] « Où suis-je ? » : lieu actuel + précédent + salles
+✅ [3-Aide] « Où suis-je ? » désigne le lien réel du lieu
+✅ [3-Aide] « Explique ce lieu » : explication réelle, puis « Rappel » sans répéter
+✅ [3-Aide] « Et ensuite ? » : suggestion + ce qui reste
+✅ [1-États] Recherche d’aide → visage "thinking"
+✅ [1-États] Guide-moi → état "guiding" (bras orienté)
+✅ [3-Aide] « Guide-moi » entoure un élément réel
+✅ [3-Aide] Bouton « Y aller » : navigation réelle
+✅ [3-Aide] « Aide-moi » sur la mission : consigne + champ désigné
+✅ [3-Aide] Aucun bouton factice : 5 aides branchées
+✅ [2-Contexte] user_idle (45 s) → suggestion douce
+✅ [2-Contexte] user_idle : pas de répétition au même endroit
+✅ [2-Contexte] user_idle : ne coupe pas une lecture (texte sélectionné)
+✅ [1-États] Longue inactivité → état "resting"
+✅ [1-États] Activité → réveil (calm)
+✅ [3-Mémoire] Mémoire : lieu actuel/précédent, salles, missions, explications
+✅ [3-Mémoire] Mémoire en sessionStorage uniquement
+✅ [1-États] Fin de visite → état "farewell" + bilan
+✅ [1-États] Les 8 états atteints par de vrais événements
+✅ [2-Contexte] Premier contact : une seule fois (rechargement)
+✅ [Qualité] Aucune erreur JS (parcours complet)
+✅ [Créativité] Portail passable (Échap) → message immédiat
+✅ [4-Contrôle] Réduire : AÏRA devient une pastille
+✅ [4-Contrôle] Réduite : aucun message automatique
+✅ [4-Contrôle] Réduction mémorisée (localStorage)
+✅ [4-Contrôle] Restaurer en un clic
+✅ [4-Contrôle] Silence : pas d’intro de salle
+✅ [4-Contrôle] Silence : erreur → visage seulement, ni bulle ni halo
+✅ [4-Contrôle] Silence : pas de message d’inactivité
+✅ [4-Contrôle] Clippy ne contourne jamais le silence
+✅ [4-Contrôle] Silence mémorisé (localStorage)
+✅ [4-Contrôle] Silence : l’aide demandée répond quand même
+✅ [4-Contrôle] Mode Clippy activable + bouton « Arrêter »
+✅ [4-Contrôle] Clippy : Échap l’éteint
+✅ [4-Contrôle] Clippy : relance (volontairement) envahissante
+✅ [4-Contrôle] Clippy : ne recouvre pas le titre du contenu
+✅ [Qualité] Aucune erreur JS (contrôles)
+✅ [4-Contrôle] Discrète : aucune intro de salle
+✅ [4-Contrôle] Équilibrée : intro sans anecdote
+✅ [4-Contrôle] Bavarde : intro + anecdote
+✅ [4-Contrôle] Bavarde seulement : réaction à chaque objet
+✅ [Créativité] Trois personnalités = trois formulations
+✅ [Créativité] Personnalité ne lève jamais le silence
+✅ [5-Accessibilité] Alt+A amène le focus sur AÏRA
+✅ [5-Accessibilité] Entrée ouvre le menu, focus sur la 1re aide
+✅ [5-Accessibilité] Tab parcourt les actions du menu
+✅ [5-Accessibilité] Aide déclenchable au clavier
+✅ [5-Accessibilité] aria-live annonce le message
+✅ [5-Accessibilité] Échap ferme le menu et rend le focus
+✅ [5-Accessibilité] Tous les contrôles d’AÏRA ont un nom
+✅ [5-Accessibilité] Focus visible (outline) sur les contrôles
+✅ [5-Accessibilité] Texte de bulle ≥ 15 px
+✅ [5-Accessibilité] Contraste AA ≥ 4.5:1 (pire : message d’erreur 9.09:1)
+✅ [5-Accessibilité] Aucune dépendance au son (pas d’audio)
+✅ [5-Accessibilité] Mouvement réduit : arrivée statique (2046 direct)
+✅ [5-Accessibilité] Mouvement réduit : pas de portail animé, message direct
+✅ [5-Accessibilité] Mouvement réduit : 0 animation, état lisible en statique
+✅ [5-Accessibilité] Arabe : RTL page + AÏRA à gauche
+✅ [5-Accessibilité] Arabe : premier message traduit
+✅ [5-Accessibilité] Changement de langue → page et AÏRA en anglais, LTR
+✅ [Qualité] Aucune erreur JS (a11y/langues)
+✅ [Intégration] Deux lignes suffisent : montage auto + notify sans config

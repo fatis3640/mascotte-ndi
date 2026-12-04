@@ -1,114 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loby</title>
-<link rel="stylesheet" href="mascotte/loby.css">
-<style>
-  @font-face { font-family: "Readex Pro"; src: url(assets/fonts/readex-pro-latin.woff2) format("woff2"); font-display: swap; }
-  @font-face { font-family: "Readex Pro"; src: url(assets/fonts/readex-pro-arabic.woff2) format("woff2"); unicode-range: U+0600-06FF, U+FE70-FEFF; font-display: swap; }
-  :root {
-    --sand: #fbefe2; --cream: #fffaf3; --peach: #e9a46c; --belly: #f8d9b4; --ink: #2b1f1c;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    font: 16px/1.4 "Readex Pro", system-ui, sans-serif;
-    color: var(--ink);
-    background: var(--sand);
-    display: grid; place-items: center;
-    overflow: hidden;
-  }
-
-  /* Fond : trois halos chauds qui dérivent lentement */
-  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-  .bg i {
-    position: absolute; border-radius: 50%;
-    filter: blur(60px); opacity: .55; will-change: transform;
-  }
-  .bg i:nth-child(1) { width: 52vmax; height: 52vmax; left: -14vmax; top: -18vmax; background: var(--belly); animation: drift1 46s ease-in-out infinite alternate; }
-  .bg i:nth-child(2) { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -14vmax; background: var(--peach); opacity: .32; animation: drift2 58s ease-in-out infinite alternate; }
-  .bg i:nth-child(3) { width: 26vmax; height: 26vmax; left: 55%; top: 8%; background: var(--cream); opacity: .8; animation: drift3 38s ease-in-out infinite alternate; }
-  @keyframes drift1 { to { transform: translate(14vmax, 10vmax) scale(1.08); } }
-  @keyframes drift2 { to { transform: translate(-12vmax, -8vmax) scale(.92); } }
-  @keyframes drift3 { to { transform: translate(-18vmax, 22vmax) scale(1.15); } }
-
-  /* Nœud discret de plumes rayées, rappel de l'aile de Loby */
-  .bg::after {
-    content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(43,31,28,.016) 46px 52px);
-    animation: slide 90s linear infinite;
-  }
-  @keyframes slide { to { background-position: 520px 0; } }
-
-  form {
-    width: min(340px, 88vw);
-    display: grid; gap: 12px;
-    padding: 26px;
-    background: rgba(255, 250, 243, .78);
-    backdrop-filter: blur(10px);
-    border-radius: 22px;
-    box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 18px 40px -18px rgba(43,31,28,.28);
-  }
-  input, button { font: inherit; color: inherit; }
-  input {
-    width: 100%; padding: 12px 14px;
-    border: 1.5px solid rgba(43,31,28,.12); border-radius: 12px;
-    background: var(--cream);
-    transition: border-color .2s, box-shadow .2s;
-  }
-  input::placeholder { color: rgba(43,31,28,.45); }
-  input:focus { outline: none; border-color: var(--peach); box-shadow: 0 0 0 4px rgba(233,164,108,.22); }
-  button {
-    margin-top: 4px; padding: 12px; border: 0; border-radius: 12px;
-    background: var(--ink); color: var(--cream); font-weight: 600; cursor: pointer;
-    transition: transform .15s, background .2s;
-  }
-  button:hover { background: #3d2c28; }
-  button:active { transform: scale(.98); }
-  button:focus-visible { outline: 3px solid var(--peach); outline-offset: 2px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bg i, .bg::after { animation: none; }
-  }
-</style>
+<title>Museum 2046 · AÏRA, la fée du temps</title>
+<meta name="description" content="AÏRA, fée du temps venue de 2046, guide les visiteurs du Museum 2046.">
+<meta name="theme-color" content="#070d22">
+<link rel="stylesheet" href="demo/demo.css">
+<!-- Intégration d'AÏRA : 2 lignes -->
+<link rel="stylesheet" href="aira/aira.css">
+<script src="aira/aira.js"></script>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#view" data-t="skip">Aller au contenu</a>
 
-<form id="f" novalidate>
-  <input id="nom" name="nom" autocomplete="name" required>
-  <input id="email" name="email" type="email" autocomplete="email" required>
-  <input id="pwd" name="pwd" type="password" autocomplete="new-password" required minlength="8">
-  <button type="submit"></button>
-</form>
+<!-- Écran d'arrivée : de 2026 à 2046 -->
+<section id="arrival" class="arrival" aria-labelledby="arr-title">
+  <div class="arr-langs" role="group" data-t-label="langs">
+    <button type="button" data-lang="fr" lang="fr">FR</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" data-lang="ar" lang="ar">ع</button>
+  </div>
+  <div class="arr-core">
+    <p class="arr-kicker" data-t="arrKicker">Museum 2046</p>
+    <div class="arr-years" aria-hidden="true"><span class="arr-from">2026</span><span class="arr-arrow"></span><span class="arr-to" id="arr-to">2026</span></div>
+    <h1 id="arr-title" data-t="arrTitle">Le musée des réussites humaines</h1>
+    <p class="arr-sub" data-t="arrSub">Vous voyagez de 2026 à 2046. Quarante ans de découvertes vous attendent.</p>
+    <button type="button" id="enter" class="btn btn-main" data-t="enter">Entrer dans le musée</button>
+  </div>
+</section>
 
-<script src="mascotte/loby.js"></script>
-<script>
-  (function () {
-    var T = {
-      fr: ['Nom', 'Email', 'Mot de passe', 'Envoyer'],
-      en: ['Name', 'Email', 'Password', 'Send'],
-      ar: ['الاسم', 'البريد الإلكتروني', 'كلمة المرور', 'إرسال']
-    };
-    var f = document.getElementById('f');
-    // La page suit la langue choisie par Loby (<html lang>, navigateur, ?lang=, Loby.setLang).
-    document.addEventListener('loby:lang', function (e) {
-      var lang = e.detail, t = T[lang];
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      ['nom', 'email', 'pwd'].forEach(function (id, i) {
-        var el = document.getElementById(id);
-        el.placeholder = t[i]; el.setAttribute('aria-label', t[i]);
-      });
-      f.querySelector('button').textContent = t[3];
-    });
-    f.addEventListener('submit', function (e) { e.preventDefault(); });
-    Loby.init();
-    // Arrivée sur une page importante : accueil court (selon le niveau Discrète ↔ Bavarde).
-    Loby.notify('page', { name: 'inscription' });
-  })();
-</script>
+<header class="top" hidden>
+  <a class="brand" href="#/map"><span class="brand-mark" aria-hidden="true"></span><span>Museum 2046</span></a>
+  <nav aria-label="Museum 2046" data-t-label="navLabel">
+    <ul id="nav"></ul>
+  </nav>
+  <div class="top-langs" role="group" data-t-label="langs">
+    <button type="button" data-lang="fr" lang="fr">FR</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" data-lang="ar" lang="ar">ع</button>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1" hidden></main>
+
+<script src="demo/demo.js"></script>
 </body>
 </html>

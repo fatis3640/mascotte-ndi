@@ -1,0 +1,312 @@
+/* =====================================================================
+   AÏRA — la fée du temps. SVG + CSS, préfixes .aira / .ai-
+   Chaque état (data-state) ne change que des transformations et des
+   opacités : les transitions entre états restent fluides.
+   ===================================================================== */
+.aira {
+  --aira-size: 104px;
+  --ink: #f2fbff;
+  --panel: #0c1530;
+  --panel-2: #142047;
+  --line: rgba(120, 236, 255, .32);
+  --cyan: #5ff0ff;
+  --gold: #ffd36b;
+  --amber: #ffb05c;
+  --violet: #b69cff;
+  --core: var(--cyan);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --soft: cubic-bezier(.45, .05, .25, 1);
+  --pa: 0deg;
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 14px;
+  inset-inline-end: 14px;
+  width: var(--aira-size);
+  height: var(--aira-size);
+  font: 15px/1.45 "Readex Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.aira *, .aira *::before, .aira *::after { box-sizing: border-box; }
+.aira[hidden] { display: none; }
+
+/* ---------- Avatar ---------- */
+.aira-btn {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: transparent;
+  cursor: pointer; color: inherit;
+  transition: transform .45s var(--spring), opacity .3s;
+}
+.aira-btn:focus-visible, .aira button:focus-visible, .aira select:focus-visible, .aira input:focus-visible + span {
+  outline: 3px solid var(--gold); outline-offset: 3px;
+}
+.aira-btn:hover .ai-svg { filter: drop-shadow(0 0 10px rgba(95, 240, 255, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .25)); }
+.ai-svg {
+  width: 100%; height: 100%; overflow: visible; display: block;
+  filter: drop-shadow(0 0 6px rgba(95, 240, 255, .35)) drop-shadow(0 6px 10px rgba(0, 0, 0, .22));
+  transition: filter .3s;
+}
+.ai-svg * { transform-box: view-box; }
+.ai-glow { fill: var(--core); opacity: .28; transition: fill .4s, opacity .4s; }
+
+/* Pièces animables : origines dans le repère du viewBox (120×120) */
+.ai-float { transform-origin: 60px 80px; transition: transform .5s var(--soft); }
+.ai-wl { transform-origin: 58px 76px; transition: transform .5s var(--soft); }
+.ai-wr { transform-origin: 62px 76px; transition: transform .5s var(--soft); }
+.ai-arml { transform-origin: 54px 70px; transform: rotate(-58deg); transition: transform .45s var(--spring); }
+.ai-armr { transform-origin: 66px 70px; transform: rotate(58deg); transition: transform .45s var(--spring); }
+.ai-head { transform-origin: 60px 64px; transition: transform .45s var(--soft); }
+.ai-eyes { transform-origin: 60px 49px; transition: transform .12s; }
+.ai-pupils { transform: translate(var(--gx, 0), var(--gy, 0)); transition: transform .35s var(--soft); }
+.ai-hm { transform-origin: 60px 13px; }
+.ai-hh { transform-origin: 60px 13px; }
+.ai-core { fill: var(--core); transition: fill .4s; }
+.ai-core-glow { fill: var(--core); opacity: .45; filter: blur(3px); transition: fill .4s, opacity .4s; }
+
+.ai-eh, .ai-ec, .ai-brw, .ai-brt, .ai-m, .ai-spark, .ai-dots, .ai-zz { opacity: 0; transition: opacity .2s; }
+.ai-eyes, .ai-m-calm { opacity: 1; transition: opacity .2s, transform .12s; }
+.ai-spark { transform-origin: 60px 50px; }
+.ai-zz text { opacity: 0; }
+
+.aira.is-blink .ai-eyes { transform: scaleY(.08); }
+
+/* ---------- 1. calm (par défaut) : immobile, souriante ---------- */
+
+/* ---------- 2. welcome : rafale de battements d'ailes + salut ---------- */
+.aira[data-state="welcome"] { --core: #7cf7d4; }
+.aira[data-state="welcome"] .ai-wl { animation: ai-flutter-l .26s ease-in-out 4; }
+.aira[data-state="welcome"] .ai-wr { animation: ai-flutter-r .26s ease-in-out 4; }
+.aira[data-state="welcome"] .ai-armr { transform: rotate(-50deg); animation: ai-wave .38s ease-in-out 3 alternate; }
+.aira[data-state="welcome"] .ai-m-calm { opacity: 0; }
+.aira[data-state="welcome"] .ai-m-open { opacity: 1; }
+.aira[data-state="welcome"] .ai-head { transform: rotate(-5deg); }
+
+/* ---------- 3. happy : saut, étincelles, yeux rieurs, cœur doré ---------- */
+.aira[data-state="happy"] { --core: var(--gold); }
+.aira[data-state="happy"] .ai-float { animation: ai-jump .62s var(--soft) 1; }
+.aira[data-state="happy"] .ai-eyes, .aira[data-state="happy"] .ai-m-calm { opacity: 0; }
+.aira[data-state="happy"] .ai-eh, .aira[data-state="happy"] .ai-m-open { opacity: 1; }
+.aira[data-state="happy"] .ai-spark { animation: ai-burst .9s ease-out 1 both; }
+.aira[data-state="happy"] .ai-arml { transform: rotate(-125deg); }
+.aira[data-state="happy"] .ai-armr { transform: rotate(125deg); }
+.aira[data-state="happy"] .ai-glow { opacity: .45; }
+
+/* ---------- 4. thinking : regard en l'air, horloge qui calcule, points ---------- */
+.aira[data-state="thinking"] { --core: var(--violet); --gx: 1.2px; --gy: -1.6px; }
+.aira[data-state="thinking"] .ai-m-calm { opacity: 0; }
+.aira[data-state="thinking"] .ai-m-o, .aira[data-state="thinking"] .ai-brt, .aira[data-state="thinking"] .ai-dots { opacity: 1; }
+.aira[data-state="thinking"] .ai-hm { animation: ai-spin .9s linear 2; }
+.aira[data-state="thinking"] .ai-hh { animation: ai-spin 1.8s linear 1; }
+.aira[data-state="thinking"] .ai-dots circle { animation: ai-dot 1s ease-in-out infinite; }
+.aira[data-state="thinking"] .ai-dots circle:nth-child(2) { animation-delay: .15s; }
+.aira[data-state="thinking"] .ai-dots circle:nth-child(3) { animation-delay: .3s; }
+.aira[data-state="thinking"] .ai-armr { transform: rotate(-112deg); }
+.aira[data-state="thinking"] .ai-head { transform: rotate(6deg); }
+
+/* ---------- 5. guiding : bras tendu vers la cible (angle calculé) ---------- */
+.aira[data-state="guiding"] .ai-m-calm { opacity: 1; }
+.aira[data-state="guiding"][data-arm="r"] .ai-armr { transform: rotate(var(--pa)); }
+.aira[data-state="guiding"][data-arm="l"] .ai-arml { transform: rotate(var(--pa)); }
+.aira[data-state="guiding"][data-arm="l"] .ai-float { transform: rotate(-6deg); }
+.aira[data-state="guiding"][data-arm="r"] .ai-float { transform: rotate(6deg); }
+.aira[data-state="guiding"] .ai-wl { transform: rotate(-6deg); }
+.aira[data-state="guiding"] .ai-wr { transform: rotate(6deg); }
+
+/* ---------- 6. worried : sourcils inquiets, cœur ambré, petit tremblement ---------- */
+.aira[data-state="worried"] { --core: var(--amber); --gy: .6px; }
+.aira[data-state="worried"] .ai-m-calm { opacity: 0; }
+.aira[data-state="worried"] .ai-m-worry, .aira[data-state="worried"] .ai-brw { opacity: 1; }
+.aira[data-state="worried"] .ai-float { animation: ai-shake .42s ease-in-out 1; }
+.aira[data-state="worried"] .ai-arml { transform: rotate(-20deg); }
+.aira[data-state="worried"] .ai-armr { transform: rotate(20deg); }
+
+/* ---------- 7. resting : yeux clos, ailes repliées, respiration lente ---------- */
+.aira[data-state="resting"] { --core: #6d86b8; }
+.aira[data-state="resting"] .ai-eyes, .aira[data-state="resting"] .ai-m-calm { opacity: 0; }
+.aira[data-state="resting"] .ai-ec, .aira[data-state="resting"] .ai-zz { opacity: 1; }
+.aira[data-state="resting"] .ai-m-o { opacity: .7; }
+.aira[data-state="resting"] .ai-float { transform: translateY(5px); animation: ai-breathe 4.2s ease-in-out infinite; }
+.aira[data-state="resting"] .ai-wl { transform: rotate(18deg) scale(.86); }
+.aira[data-state="resting"] .ai-wr { transform: rotate(-18deg) scale(.86); }
+.aira[data-state="resting"] .ai-head { transform: rotate(8deg); }
+.aira[data-state="resting"] .ai-glow { opacity: .12; }
+.aira[data-state="resting"] .ai-zz text { animation: ai-z 3.6s ease-out infinite; }
+.aira[data-state="resting"] .ai-zz text:nth-child(2) { animation-delay: 1.2s; }
+.aira[data-state="resting"] .ai-zz text:nth-child(3) { animation-delay: 2.4s; }
+
+/* ---------- 8. farewell : salut, ailes, retour vers son époque ---------- */
+.aira[data-state="farewell"] { --core: var(--gold); }
+.aira[data-state="farewell"] .ai-armr { transform: rotate(-60deg); animation: ai-wave .4s ease-in-out 5 alternate; }
+.aira[data-state="farewell"] .ai-wl { animation: ai-flutter-l .3s ease-in-out 6; }
+.aira[data-state="farewell"] .ai-wr { animation: ai-flutter-r .3s ease-in-out 6; }
+.aira[data-state="farewell"] .ai-eyes, .aira[data-state="farewell"] .ai-m-calm { opacity: 0; }
+.aira[data-state="farewell"] .ai-eh, .aira[data-state="farewell"] .ai-m-open { opacity: 1; }
+.aira[data-state="farewell"] .aira-portal { animation: ai-portal-out 2.4s ease-out 1.6s 1 both; }
+
+@keyframes ai-flutter-l { 50% { transform: rotate(-16deg) scaleX(.88); } }
+@keyframes ai-flutter-r { 50% { transform: rotate(16deg) scaleX(.88); } }
+@keyframes ai-wave { from { transform: rotate(-35deg); } to { transform: rotate(-80deg); } }
+@keyframes ai-jump { 0% { transform: none; } 30% { transform: translateY(-10px) scale(1.04, .97); } 60% { transform: translateY(1px) scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes ai-burst { 0% { opacity: 0; transform: scale(.4) rotate(-20deg); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15) rotate(10deg); } }
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+@keyframes ai-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ai-shake { 20% { transform: translateX(-2.5px); } 45% { transform: translateX(2.5px); } 70% { transform: translateX(-1.5px); } }
+@keyframes ai-breathe { 0%, 100% { transform: translateY(5px) scale(1); } 50% { transform: translateY(5px) scale(1.025); } }
+@keyframes ai-z { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -18px); } }
+
+/* ---------- Portail du premier contact ---------- */
+.aira-portal {
+  position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(from 0deg, rgba(95, 240, 255, 0), #5ff0ff, #b69cff, #ffd36b, rgba(95, 240, 255, 0));
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%, #000 88%, transparent 90%);
+  mask: radial-gradient(closest-side, transparent 72%, #000 74%, #000 88%, transparent 90%);
+}
+.aira.is-portal .aira-portal { animation: ai-portal 1.8s var(--soft) both; }
+.aira.is-portal .aira-btn { animation: ai-emerge 1.8s var(--soft) both; }
+.aira.is-appear .aira-btn { animation: ai-fade .4s ease-out both; }
+@keyframes ai-portal {
+  0% { opacity: 0; transform: scale(.2) rotate(0deg); }
+  25% { opacity: 1; transform: scale(1.15) rotate(160deg); }
+  70% { opacity: 1; transform: scale(1) rotate(420deg); }
+  100% { opacity: 0; transform: scale(1.5) rotate(520deg); }
+}
+@keyframes ai-portal-out { 0% { opacity: 0; transform: scale(.6) rotate(0); } 40% { opacity: .8; } 100% { opacity: 0; transform: scale(1.4) rotate(300deg); } }
+@keyframes ai-emerge {
+  0%, 22% { opacity: 0; transform: scale(.1) rotate(-25deg); }
+  65% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ai-fade { from { opacity: 0; } to { opacity: 1; } }
+.aira-skip {
+  position: absolute; bottom: calc(100% + 6px); inset-inline-end: 4px;
+  padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+}
+.aira-skip[hidden] { display: none; }
+
+/* ---------- Bulle ---------- */
+.aira-bubble {
+  position: absolute; bottom: calc(100% + 4px); inset-inline-end: 6px;
+  width: max-content; max-width: min(330px, calc(100vw - 28px));
+  padding: 12px 38px 12px 14px;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: 16px;
+  border-end-end-radius: 6px;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .03) inset;
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.96); transform-origin: bottom right;
+  transition: opacity .22s, transform .3s var(--spring), visibility 0s .3s;
+}
+.aira[dir="rtl"] .aira-bubble { padding: 12px 14px 12px 38px; transform-origin: bottom left; }
+.aira-bubble.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .3s var(--spring), visibility 0s; }
+.aira-bubble[data-kind="fail"] { border-inline-start: 4px solid var(--amber); }
+.aira-bubble[data-kind="done"], .aira-bubble[data-kind="roomDone"] { border-inline-start: 4px solid var(--gold); }
+.aira-bubble[data-kind="clippy"] { border-style: dashed; }
+.aira-text { margin: 0; font-size: 15px; }
+.aira-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.aira-acts[hidden] { display: none; }
+.aira-act {
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px; min-height: 36px; border-radius: 10px; border: 0;
+  background: var(--cyan); color: #061226;
+  transition: transform .15s, background .2s;
+}
+.aira-act:hover { background: #9af6ff; }
+.aira-act:active { transform: scale(.97); }
+.aira-act2 { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.aira-act2:hover { background: rgba(95, 240, 255, .12); }
+.aira-x {
+  position: absolute; top: 6px; inset-inline-end: 6px;
+  width: 28px; height: 28px; border-radius: 8px; border: 0; cursor: pointer;
+  background: transparent; color: #c9dcef; font-size: 20px; line-height: 1;
+}
+.aira-x:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+
+/* ---------- Menu ---------- */
+.aira-menu {
+  position: absolute; bottom: calc(100% + 4px); inset-inline-end: 6px;
+  width: min(300px, calc(100vw - 28px)); max-height: calc(100vh - var(--aira-size) - 40px); overflow: auto;
+  padding: 14px;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6);
+  opacity: 0; transform: translateY(8px) scale(.97); transform-origin: bottom right;
+  transition: opacity .2s, transform .28s var(--spring);
+}
+.aira[dir="rtl"] .aira-menu { transform-origin: bottom left; }
+.aira-menu.is-on { opacity: 1; transform: none; }
+.aira-menu[hidden] { display: none; }
+.aira-mt { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #a9c8e0; }
+.aira-st { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.aira-help { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.aira-help button:first-child { grid-column: 1 / -1; background: var(--cyan); color: #061226; }
+.aira-help button:first-child:hover { background: #9af6ff; }
+.aira-menu button, .aira-menu select {
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  min-height: 40px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+  text-align: start; transition: background .15s, border-color .15s;
+}
+.aira-menu button:hover { background: rgba(95, 240, 255, .14); border-color: var(--line); }
+.aira-menu button[aria-pressed="true"] { background: rgba(255, 211, 107, .18); border-color: var(--gold); }
+.aira-menu button[aria-pressed="true"]::after { content: " ✓"; color: var(--gold); }
+.aira-menu button[aria-disabled="true"] { opacity: .7; cursor: not-allowed; }
+.aira-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.aira-wide { width: 100%; margin-top: 8px; }
+.aira-seg { border: 0; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.aira-seg legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: #a9c8e0; }
+.aira-seg label { position: relative; }
+.aira-seg input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.aira-seg span {
+  display: block; text-align: center; font-size: 13px; padding: 8px 2px; border-radius: 9px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+  transition: background .15s, color .15s;
+}
+.aira-seg input:checked + span { background: var(--cyan); color: #061226; font-weight: 600; border-color: var(--cyan); }
+.aira-sel { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; color: #a9c8e0; }
+.aira-sel select { width: 100%; background-color: #17244d; }
+.aira-sel option { background: #17244d; color: #f2fbff; }
+
+/* ---------- Réduite : petite pastille, un clic la restaure ---------- */
+.aira.is-min { width: 56px; height: 56px; }
+.aira.is-min .aira-btn { background: radial-gradient(circle at 50% 40%, #1a2a5a, #0b1430); box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, .35); }
+.aira.is-min .ai-svg { transform: scale(1.25) translateY(10%); }
+.aira.is-min .ai-wings, .aira.is-min .ai-body, .aira.is-min .ai-trail, .aira.is-min .ai-glow, .aira.is-min .ai-halo { opacity: 0; }
+
+/* ---------- Halo de désignation (n'occulte jamais : seul le contour est dessiné) ---------- */
+.aira-ring {
+  position: fixed; z-index: 2147482999; pointer-events: none;
+  border: 3px solid #5ff0ff;
+  box-shadow: 0 0 0 4px rgba(95, 240, 255, .22), 0 0 22px rgba(95, 240, 255, .5);
+  opacity: 0; transition: opacity .25s, left .3s var(--soft, ease), top .3s var(--soft, ease), width .3s, height .3s;
+}
+.aira-ring.is-on { opacity: 1; animation: ai-ring-in .7s ease-out 1; }
+.aira-ring[data-mode="warn"] { border-color: #ffb05c; box-shadow: 0 0 0 4px rgba(255, 176, 92, .25), 0 0 22px rgba(255, 176, 92, .5); }
+.aira-ring-tag { /* petit badge dans le coin, hors du contenu désigné */
+  position: absolute; top: -11px; inset-inline-end: -11px;
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 11px/1 system-ui, sans-serif;
+  background: #5ff0ff; color: #061226; box-shadow: 0 0 10px rgba(95, 240, 255, .7);
+}
+.aira-ring[data-mode="warn"] .aira-ring-tag { background: #ffb05c; }
+@keyframes ai-ring-in { 0% { transform: scale(1.12); opacity: 0; } 60% { transform: scale(.98); opacity: 1; } 100% { transform: none; } }
+
+.aira-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .aira { --aira-size: 84px; }
+}
+
+/* ---------- Mouvement réduit : aucune animation, états lisibles en statique ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .aira *, .aira-ring { animation: none !important; transition: none !important; }
+  .aira[data-state="happy"] .ai-spark { opacity: 1; }
+  .aira[data-state="thinking"] .ai-dots circle { opacity: 1; }
+  .aira[data-state="resting"] .ai-zz text:nth-child(3) { opacity: 1; transform: translate(6px, -10px); }
+  .aira[data-state="welcome"] .ai-armr, .aira[data-state="farewell"] .ai-armr { transform: rotate(-60deg); }
+}
+
+@media (forced-colors: active) {
+  .aira-bubble, .aira-menu { border: 2px solid CanvasText; }
+  .aira-ring { border-color: Highlight; }
+}
