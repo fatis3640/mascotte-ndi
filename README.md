@@ -18,7 +18,16 @@ Elle n'explique pas ce qu'elle sait faire : on le découvre en s'en servant. Dè
 - Elle **guide** : « Aller à la plaque » ouvre la bonne salle et donne le focus au bon objet. Le brouillon de capsule est conservé pendant ce temps.
 - Elle **se tait sur demande**, totalement, même en mode Clippy.
 
-Le bouton **Parcours jury** (fermé par défaut) rejoue chacun des 5 éléments du défi en vrai. Une coche ✓ n'apparaît que lorsque la page a observé le résultat.
+Une interface simple, et le corps d'AÏRA dit tout :
+- **Menu en orbite** : un clic sur AÏRA fait apparaître 4 bulles autour d'elle (Guide-moi, Où suis-je ?, Et ensuite ?, Réglages). Réglages ouvre une seconde orbite : curseur Présence (Discrète ↔ Bavarde), Silence, Réduire, Clippy, Langue.
+- **Le corps montre les réglages** :
+  - l'éclat des ailes suit le niveau de présence ;
+  - en silence, les ailes se replient et AÏRA pose un doigt sur sa bouche ;
+  - réduite, elle devient une petite bulle de cristal lumineuse, qu'un clic rappelle.
+- **Trait de lumière** : quand AÏRA guide, un fil lumineux part d'elle et s'arrête au bord de l'élément visé, sans le recouvrir.
+- **Ligne du temps** cliquable en haut de la page, de 2006 à 2046 : une pastille par salle, et la progression se remplit au fil de la visite.
+- **Capsule pas à pas** : un seul champ à la fois. Sur grand écran, AÏRA se range à la hauteur du champ actif.
+- **Parcours jury** : 5 petites étoiles qui s'allument quand un élément du défi est vérifié en direct. Un clic sur les étoiles rejoue chaque scénario.
 
 ## Lancer
 
@@ -51,7 +60,8 @@ Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lie
 |---|---|
 | `Aira.init(cfg)`, `Aira.configure(cfg)` | Lieux, objets, missions |
 | `Aira.notify(event, data)` | Événements ci-dessus, plus `exhibit_viewed` (option `note` : objet clé retenu par AÏRA), `visit_ended`, `first_visit` |
-| `Aira.help('guide'\|'explain'\|'where'\|'next'\|'assist')` | Les 5 aides du menu |
+| `Aira.help('guide'\|'explain'\|'where'\|'next'\|'assist')` | Les aides (« Explique ce lieu » est proposé dans la réponse à « Où suis-je ? ») |
+| `Aira.align(sel)` | Range AÏRA à la hauteur d'un élément, seulement si la place à côté est libre (`null` pour revenir dans le coin) |
 | `Aira.mute()`, `Aira.minimize()`, `Aira.setLevel(0-2)`, `Aira.clippy()`, `Aira.setPersona()`, `Aira.setLang()` | Réglages, persistants (localStorage) |
 | `Aira.prefs`, `Aira.state`, `Aira.journey` | Lecture des réglages, de l'état et de la mémoire de session |
 | Événements DOM `aira:said`, `aira:state`, `aira:prefs`, `aira:lang`, `aira:fixed` | Pour observer AÏRA de l'extérieur (le Parcours jury s'en sert) |
@@ -62,20 +72,22 @@ Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lie
 |---|---|---|
 | 1. Originalité | 8 états (calme, accueil, joie, réflexion, guide, inquiétude, repos, au revoir), tous déclenchés par de vrais événements, avec un bras qui pointe vers la cible | Parcours jury → 1, ou utiliser la mission : réflexion, puis inquiétude, puis joie |
 | 2. Contexte | Premier contact une seule fois, message propre à chaque lieu, inactivité sans répétition et jamais pendant une lecture, félicitations + étape suivante, erreur expliquée + champ désigné + correction sûre | Cliquer « Sceller la capsule » à vide, puis taper 46 dans l'année |
-| 3. Aide | Guide-moi, Explique ce lieu, Où suis-je ?, Et ensuite ?, Aide-moi : chacune agit (halo sur un élément réel, navigation, focus) | Cliquer sur AÏRA → Guide-moi |
-| 4. Contrôle | Réduire et restaurer, Silence total (rien d'automatique, Clippy compris), 3 niveaux qui changent vraiment le comportement, personnalités, tout conservé après rechargement | Réglages (icône curseurs) → Silence, puis changer de salle et recharger la page |
-| 5. Accessibilité | Clavier complet (Alt+A, Entrée, Tab, Échap), focus visible, noms explicites, `aria-live`, contraste AA, RTL arabe, mouvement réduit | Alt+A, puis Entrée et Échap ; menu langue → العربية |
+| 3. Aide | Guide-moi, Où suis-je ? (puis Explique ce lieu), Et ensuite ? : chacune agit (halo + trait de lumière vers un élément réel, navigation, focus) | Cliquer sur AÏRA → bulle Guide-moi |
+| 4. Contrôle | Réduire et restaurer, Silence total (rien d'automatique, Clippy compris), 3 niveaux qui changent vraiment le comportement, personnalités, tout conservé après rechargement | AÏRA → Réglages → Silence (doigt sur la bouche), puis changer de salle et recharger la page |
+| 5. Accessibilité | Clavier complet (Alt+A, Entrée, Tab, Échap), focus visible, noms explicites, `aria-live`, contraste AA, RTL arabe, mouvement réduit | Alt+A, Entrée, flèches, Échap ; menu langue → العربية |
 
 ## Accessibilité
 
 - Navigation au clavier :
   - Alt+A amène le focus sur AÏRA ;
-  - Entrée ouvre son menu ;
-  - Échap ferme, dans cet ordre : un menu de la page, puis le menu d'AÏRA, puis le message.
+  - Entrée ouvre son menu en orbite ;
+  - les flèches tournent d'une bulle à l'autre ;
+  - Échap revient des Réglages à la première orbite, puis ferme et rend le focus à AÏRA.
 - Les messages sont annoncés par une région `aria-live="polite"`. Rien ne dépend du son.
 - Contraste AA mesuré sur les couleurs réelles : la paire la plus faible est à 9,1:1. Le texte de bulle fait 15 px minimum.
 - En arabe, la page et AÏRA passent en RTL et AÏRA se place à gauche.
 - Avec `prefers-reduced-motion`, il n'y a plus aucune animation et les états restent lisibles en statique.
+- En mouvement réduit, l'orbite, le cristal et le trait de lumière sont statiques.
 - Ce qu'AÏRA désigne, ou le champ en cours de saisie, n'est jamais laissé sous sa bulle ni sous un en-tête collant : la page défile pour le dégager. À partir de 1100 px, une colonne lui est réservée.
 
 ## Limites connues
@@ -83,6 +95,7 @@ Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lie
 - Pas de test manuel avec un lecteur d'écran (NVDA ou VoiceOver). L'accessibilité est vérifiée par des tests automatiques.
 - Les tests automatiques tournent sous Chromium (Chrome et Edge) uniquement. Firefox et Safari ne sont pas testés.
 - En dessous de 1100 px, la bulle peut recouvrir un moment du contenu qui n'est pas désigné. Elle se ferme seule, ou avec × et Échap.
+- La personnalité ne se règle plus depuis l'orbite d'AÏRA : elle reste dans le panneau Réglages de la page et via `Aira.setPersona()`.
 - La mémoire de visite dure le temps de la session (sessionStorage). Elle ne contient aucune donnée personnelle.
 
 Licence MIT. Police Readex Pro (OFL).

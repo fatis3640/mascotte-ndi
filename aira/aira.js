@@ -64,7 +64,7 @@
         clippy: 'Mode Clippy', clippyNo: 'Mode Clippy (désactivé par le silence)', persona: 'Personnalité',
         personas: { gentle: 'Compagne douce', explorer: 'Exploratrice curieuse', playful: 'Fée espiègle' },
         lang: 'Langue', go: 'Y aller', show: 'Montrer le champ', later: 'Plus tard', stop: 'Arrêter Clippy',
-        skip: 'Passer', ring: 'AÏRA montre ceci', bubble: 'Message d’AÏRA',
+        skip: 'Passer', ring: 'AÏRA montre ceci', bubble: 'Message d’AÏRA', back: 'Retour', langNow: (n) => `Langue : ${n}, changer`, presV: (n) => `Présence : ${n}`,
       },
       help: { guide: 'Guide-moi', explain: 'Explique ce lieu', where: 'Où suis-je ?', next: 'Et ensuite ?', assist: 'Aide-moi' },
       first: 'Bonjour ! Je suis AÏRA, fée du temps venue de 2046. Je peux te guider dans le musée… ou rester discrète : c’est toi qui décides.',
@@ -115,7 +115,7 @@
         clippy: 'Clippy mode', clippyNo: 'Clippy mode (off while silenced)', persona: 'Personality',
         personas: { gentle: 'Gentle companion', explorer: 'Curious explorer', playful: 'Playful fairy' },
         lang: 'Language', go: 'Go there', show: 'Show the field', later: 'Later', stop: 'Stop Clippy',
-        skip: 'Skip', ring: 'AÏRA points at this', bubble: 'Message from AÏRA',
+        skip: 'Skip', ring: 'AÏRA points at this', bubble: 'Message from AÏRA', back: 'Back', langNow: (n) => `Language: ${n}, change`, presV: (n) => `Presence: ${n}`,
       },
       help: { guide: 'Guide me', explain: 'Explain this place', where: 'Where am I?', next: 'What next?', assist: 'Help me' },
       first: 'Hello! I’m AÏRA, a time fairy from 2046. I can guide you through the museum… or stay quiet: your call.',
@@ -166,7 +166,7 @@
         clippy: 'وضع Clippy', clippyNo: 'وضع Clippy (معطّل أثناء الصمت)', persona: 'الشخصية',
         personas: { gentle: 'رفيقة لطيفة', explorer: 'مستكشفة فضولية', playful: 'جنية مرحة' },
         lang: 'اللغة', go: 'اذهب إليه', show: 'أرني الحقل', later: 'لاحقًا', stop: 'أوقف Clippy',
-        skip: 'تخطَّ', ring: 'آيرا تشير إلى هذا', bubble: 'رسالة من آيرا',
+        skip: 'تخطَّ', ring: 'آيرا تشير إلى هذا', bubble: 'رسالة من آيرا', back: 'رجوع', langNow: (n) => `اللغة: ${n}، تغيير`, presV: (n) => `الحضور: ${n}`,
       },
       help: { guide: 'أرشديني', explain: 'اشرحي هذا المكان', where: 'أين أنا؟', next: 'ماذا بعد؟', assist: 'ساعديني' },
       first: 'مرحبًا! أنا آيرا، جنية الزمن القادمة من 2046. أستطيع إرشادك في المتحف… أو البقاء هادئة: القرار لك.',
@@ -495,7 +495,8 @@
           if (!J.place) return speak(t('whereStart'), Object.assign({ state: 'calm' }, ask));
           const pl = place();
           if (pl && pl.link) point(pl.link);
-          speak(t('where', title(), J.prev && title(J.prev), J.visited.length, cfg.order.length), Object.assign({ state: pl && pl.link ? 'guiding' : 'calm', hold: 4000 }, ask));
+          const more = pl && pl.explain ? [{ label: t('help.explain'), run: help.explain }] : [];
+          speak(t('where', title(), J.prev && title(J.prev), J.visited.length, cfg.order.length), Object.assign({ state: pl && pl.link ? 'guiding' : 'calm', hold: 4000, actions: more }, ask));
         });
       },
       next() {
@@ -659,6 +660,7 @@
       <path class="ai-m ai-m-open" d="M55.5 55.6 Q60 63.5 64.5 55.6Z" fill="#2a1b4f"/>
       <ellipse class="ai-m ai-m-o" cx="61.6" cy="58" rx="1.7" ry="2.1" fill="#2a1b4f"/>
       <path class="ai-m ai-m-worry" d="M56 58.6 Q58 56.4 60 58.6 Q62 60.8 64 58.6" stroke="#201a4d" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <g class="ai-shh"><rect x="58.7" y="50.5" width="3" height="10.5" rx="1.5" fill="#d4f5fb" stroke="#2ab5c4" stroke-width=".6"/><circle cx="60.2" cy="62.6" r="2.7" fill="#d4f5fb" stroke="#2ab5c4" stroke-width=".5"/></g>
     </g>
   </g>
   <g class="ai-spark" fill="#ffd36b">${star(24, 30, 4)}${star(97, 26, 3.4)}${star(101, 62, 3)}${star(17, 72, 2.6)}</g>
@@ -667,7 +669,7 @@
 </svg>`;
 
   const UI = (() => {
-    let root, btn, bubble, btext, acts, xBtn, menu, live, ring, skipBtn;
+    let root, btn, bubble, btext, acts, xBtn, menu, live, ring, skipBtn, trail, trailT = 0;
     let T = I18N.fr, kind = null, hideT = 0, hover = false, ringEl = null, ringT = 0, raf = 0;
     let portalCb = null, portalT = 0, blinkT = 0, built = false;
     const find = (s) => { try { return typeof s === 'string' ? document.querySelector(s) : s; } catch (e) { return null; } };
@@ -686,21 +688,23 @@
         '<div class="aira-bubble" role="group"><p class="aira-text"></p><div class="aira-acts"></div>' +
           '<button type="button" class="aira-x"><span aria-hidden="true">×</span></button></div>' +
         '<div class="aira-menu" id="aira-menu" role="dialog" hidden>' +
-          '<p class="aira-mt" id="aira-mt"></p>' +
-          '<div class="aira-help" role="group" aria-labelledby="aira-mt">' +
-            ['guide', 'explain', 'where', 'next', 'assist'].map((h) => `<button type="button" data-help="${h}"></button>`).join('') +
+          // Menu en orbite : 4 bulles d'aide, puis une seconde orbite pour les réglages.
+          '<div class="aira-orbit" data-ring="help" role="group" aria-labelledby="aira-mt"><p class="aira-sr" id="aira-mt"></p>' +
+            '<button type="button" class="aira-orb aira-orb-main" data-help="guide"></button>' +
+            '<button type="button" class="aira-orb" data-help="where"></button>' +
+            '<button type="button" class="aira-orb" data-help="next"></button>' +
+            '<button type="button" class="aira-orb aira-orb-set" data-go="set" aria-controls="aira-set"><span class="aira-gear" aria-hidden="true"></span><span class="aira-ol"></span></button>' +
           '</div>' +
-          '<p class="aira-mt aira-st" id="aira-st"></p>' +
-          '<div class="aira-set" role="group" aria-labelledby="aira-st">' +
-            '<div class="aira-row"><button type="button" data-pref="muted" aria-pressed="false"></button><button type="button" data-pref="min"></button></div>' +
-            '<fieldset class="aira-seg"><legend></legend>' +
-              [0, 1, 2].map((i) => `<label><input type="radio" name="aira-level" value="${i}"><span></span></label>`).join('') +
-            '</fieldset>' +
-            '<button type="button" class="aira-wide" data-pref="clippy" aria-pressed="false"></button>' +
-            '<label class="aira-sel"><span></span><select data-pref="persona">' + PERSONAS.map((p) => `<option value="${p}"></option>`).join('') + '</select></label>' +
-            '<label class="aira-sel"><span></span><select data-pref="lang"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option></select></label>' +
+          '<div class="aira-orbit" data-ring="set" id="aira-set" role="group" aria-labelledby="aira-st" hidden><p class="aira-sr" id="aira-st"></p>' +
+            '<button type="button" class="aira-orb aira-orb-back" data-go="help"></button>' +
+            '<button type="button" class="aira-orb" data-pref="muted" aria-pressed="false"></button>' +
+            '<button type="button" class="aira-orb" data-pref="min"></button>' +
+            '<button type="button" class="aira-orb" data-pref="clippy" aria-pressed="false"></button>' +
+            '<button type="button" class="aira-orb aira-orb-lang" data-pref="lang"></button>' +
+            '<label class="aira-presence"><span class="aira-pl"></span><input type="range" min="0" max="2" step="1" data-pref="level"><span class="aira-pe" aria-hidden="true"><span></span><span></span></span></label>' +
           '</div>' +
         '</div>' +
+        '<svg class="aira-trail" aria-hidden="true" focusable="false"><defs><linearGradient id="aira-tg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd36b" stop-opacity=".2"/><stop offset=".5" stop-color="#5ff0ff"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path class="aira-tp"/><path class="aira-tf"/><circle class="aira-te" r="3.2"/></svg>' +
         '<div class="aira-live" role="status" aria-live="polite" aria-atomic="true"></div>';
       ring = document.createElement('div');
       ring.className = 'aira-ring';
@@ -714,6 +718,7 @@
       xBtn = bubble.querySelector('.aira-x');
       menu = root.querySelector('.aira-menu');
       live = root.querySelector('.aira-live');
+      trail = root.querySelector('.aira-trail');
       document.body.appendChild(root);
       document.body.appendChild(ring);
 
@@ -730,19 +735,33 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b.dataset.help) { closeMenu(true); Core.help[b.dataset.help](); return; }
+        if (b.dataset.go) { showRing(b.dataset.go, true); return; }
         const k = b.dataset.pref;
-        if (k === 'muted') { closeMenu(true); Prefs.set('muted', !Prefs.get('muted')); }
+        if (k === 'muted') Prefs.set('muted', !Prefs.get('muted'));
         if (k === 'min') { closeMenu(); Prefs.set('min', true); btn.focus({ preventScroll: true }); }
         if (k === 'clippy') {
-          closeMenu(true);
-          if (Prefs.get('muted')) Core.say(Core.t('clippyMuted'));
+          if (Prefs.get('muted')) { closeMenu(true); Core.say(Core.t('clippyMuted')); }
           else Prefs.set('clippy', !Prefs.get('clippy'));
         }
+        if (k === 'lang') Prefs.set('lang', LANGS[(LANGS.indexOf(root.lang) + 1) % LANGS.length]);
       });
-      menu.addEventListener('change', (e) => {
-        const n = e.target;
-        if (n.name === 'aira-level') Prefs.set('level', +n.value);
-        else if (n.dataset.pref) Prefs.set(n.dataset.pref, n.value);
+      menu.addEventListener('input', (e) => { if (e.target.dataset.pref === 'level') Prefs.set('level', +e.target.value); });
+      // Clavier : flèches pour tourner autour d'AÏRA, Entrée pour choisir, Échap pour revenir.
+      menu.addEventListener('keydown', (e) => {
+        const ring = menu.querySelector('.aira-orbit:not([hidden])');
+        const items = [...ring.querySelectorAll('button, input')];
+        const i = items.indexOf(document.activeElement);
+        if (i < 0) return;
+        const rtl = root.dir === 'rtl', k = e.key;
+        if (document.activeElement.type === 'range' && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+        let j = null;
+        if (k === 'ArrowDown' || k === (rtl ? 'ArrowRight' : 'ArrowLeft')) j = (i + 1) % items.length;
+        else if (k === 'ArrowUp' || k === (rtl ? 'ArrowLeft' : 'ArrowRight')) j = (i - 1 + items.length) % items.length;
+        else if (k === 'Home') j = 0;
+        else if (k === 'End') j = items.length - 1;
+        if (j === null) return;
+        e.preventDefault();
+        items[j].focus({ preventScroll: true });
       });
       // Le menu se referme quand le focus le quitte.
       root.addEventListener('focusout', (e) => {
@@ -751,7 +770,10 @@
       addEventListener('scroll', placeRing, { passive: true, capture: true });
       document.addEventListener('focusin', () => { if (speaking()) setTimeout(keepClear, 60); });
       addEventListener('resize', placeRing);
-      Prefs.on(() => { if (!menu.hidden) syncMenu(); });
+      addEventListener('scroll', () => alignEl && placeAlign(), { passive: true, capture: true });
+      addEventListener('resize', () => alignEl && placeAlign());
+      Prefs.on(() => { if (!menu.hidden) syncMenu(); mood(); });
+      mood();
       blink();
     }
 
@@ -767,32 +789,74 @@
       menu.setAttribute('aria-label', T.ui.menu);
       ring.firstChild.textContent = '✦';
       syncMenu();
+      if (menu && !menu.hidden) { const r = menu.querySelector('.aira-orbit:not([hidden])'); if (r) placeOrbit(r); }
     }
     function label() { btn.setAttribute('aria-label', root.classList.contains('is-min') ? T.ui.restore : T.ui.open); }
 
+    const LANG_NAME = { fr: 'Français', en: 'English', ar: 'العربية' };
     function syncMenu() {
       const p = Prefs.all();
       root.querySelector('#aira-mt').textContent = T.ui.helpT;
       root.querySelector('#aira-st').textContent = T.ui.setT;
-      menu.querySelectorAll('[data-help]').forEach((b) => { b.textContent = T.help[b.dataset.help]; });
+      menu.querySelectorAll('[data-help]').forEach((b) => { b.textContent = T.help[b.dataset.help].replace(/ ([?!:])/g, ' $1'); });
+      menu.querySelector('[data-go="set"] .aira-ol').textContent = T.ui.setT;
+      menu.querySelector('[data-go="help"]').textContent = T.ui.back;
       const mute = menu.querySelector('[data-pref="muted"]');
       mute.textContent = T.ui.mute; mute.setAttribute('aria-pressed', String(p.muted));
       menu.querySelector('[data-pref="min"]').textContent = T.ui.min;
       const c = menu.querySelector('[data-pref="clippy"]');
-      c.textContent = p.muted ? T.ui.clippyNo : T.ui.clippy;
+      c.textContent = 'Clippy';
+      c.setAttribute('aria-label', p.muted ? T.ui.clippyNo : T.ui.clippy);
       c.setAttribute('aria-pressed', String(p.clippy));
       c.setAttribute('aria-disabled', String(p.muted));
-      menu.querySelector('legend').textContent = T.ui.level;
-      menu.querySelectorAll('[name="aira-level"]').forEach((r, i) => { r.checked = i === p.level; r.nextSibling.textContent = T.ui.levels[i]; });
-      const sels = menu.querySelectorAll('.aira-sel');
-      sels[0].firstChild.textContent = T.ui.persona;
-      sels[0].querySelectorAll('option').forEach((o) => { o.textContent = T.ui.personas[o.value]; });
-      sels[0].querySelector('select').value = p.persona;
-      sels[1].firstChild.textContent = T.ui.lang;
-      sels[1].querySelector('select').value = root.lang;
+      const l = menu.querySelector('[data-pref="lang"]');
+      l.textContent = root.lang === 'ar' ? 'ع' : root.lang.toUpperCase();
+      l.setAttribute('aria-label', T.ui.langNow(LANG_NAME[root.lang]));
+      const r = menu.querySelector('[data-pref="level"]');
+      r.value = p.level;
+      r.setAttribute('aria-valuetext', T.ui.levels[p.level]);
+      r.setAttribute('aria-label', T.ui.level);
+      menu.querySelector('.aira-pl').textContent = T.ui.presV(T.ui.levels[p.level]);
+      const ends = menu.querySelectorAll('.aira-pe span');
+      ends[0].textContent = T.ui.levels[0]; ends[1].textContent = T.ui.levels[2];
+    }
+
+    // Place les bulles en arc de cercle autour d'AÏRA, du côté libre de l'écran.
+    function placeOrbit(ring) {
+      const items = [...ring.querySelectorAll('.aira-orb')], n = items.length;
+      const size = btn.getBoundingClientRect().width || 104, k = size / 104;
+      const R = (n <= 4 ? 176 : 231) * k, side = root.dir === 'rtl' ? 1 : -1;
+      items.forEach((b, i) => {
+        const a = (n === 1 ? 0 : i / (n - 1)) * Math.PI / 2;
+        b.style.setProperty('--x', (side * R * Math.sin(a)).toFixed(1) + 'px');
+        b.style.setProperty('--y', (-R * Math.cos(a)).toFixed(1) + 'px');
+        b.style.setProperty('--d', (i * 40) + 'ms');
+      });
+      ring.style.setProperty('--r', R.toFixed(1) + 'px');
+      const pr = ring.querySelector('.aira-presence');
+      if (pr) { pr.style.setProperty('--x', (side * 66 * k).toFixed(1) + 'px'); pr.style.setProperty('--y', (-80 * k).toFixed(1) + 'px'); }
+    }
+    function showRing(name, focus) {
+      menu.querySelectorAll('.aira-orbit').forEach((r) => {
+        const on = r.dataset.ring === name;
+        r.hidden = !on;
+        if (on) { placeOrbit(r); r.classList.remove('is-in'); void r.offsetWidth; r.classList.add('is-in'); }
+      });
+      menu.dataset.ring = name;
+      if (focus) {
+        const f = name === 'help' ? menu.querySelector(focus === 'back' ? '[data-go="set"]' : '[data-help]') : menu.querySelector('[data-pref="muted"]');
+        f.focus({ preventScroll: true });
+      }
+    }
+    // Échap : orbite des réglages → orbite d'aide → fermeture (focus rendu à AÏRA).
+    function menuEsc() {
+      if (menu.dataset.ring === 'set') { showRing('help', 'back'); return; }
+      closeMenu(true);
     }
 
     function state(s) { root.dataset.state = s; }
+    // Le corps montre les réglages : éclat des ailes = présence, ailes repliées + doigt sur la bouche = silence.
+    function mood() { root.dataset.level = Prefs.get('level'); root.dataset.muted = Prefs.get('muted') ? '1' : '0'; }
 
     // Clignement occasionnel (signe de vie discret), jamais en mouvement réduit.
     function blink() {
@@ -871,8 +935,8 @@
       syncMenu();
       menu.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
+      showRing('help', true);
       requestAnimationFrame(() => menu.classList.add('is-on'));
-      menu.querySelector('button').focus({ preventScroll: true });
     }
     function closeMenu(refocus) {
       if (!menu || menu.hidden) return;
@@ -894,6 +958,8 @@
       placeRing();
       ring.classList.remove('is-on'); void ring.offsetWidth; ring.classList.add('is-on');
       setTimeout(keepClear, 420);
+      trail.classList.remove('is-on', 'is-fade'); void trail.getBoundingClientRect(); trail.classList.add('is-on');
+      clearTimeout(trailT); trailT = setTimeout(() => trail.classList.add('is-fade'), 4200);
       clearTimeout(ringT);
       if (mode !== 'warn') ringT = setTimeout(unring, 9000);
       return true;
@@ -911,9 +977,29 @@
           left: (r.left - pad) + 'px', top: (r.top - pad) + 'px',
           width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px', borderRadius: (br + pad) + 'px',
         });
+        drawTrail(r, pad + 5);
       });
     }
-    function unring() { clearTimeout(ringT); ringEl = null; ring.classList.remove('is-on'); }
+    function unring() { clearTimeout(ringT); clearTimeout(trailT); ringEl = null; ring.classList.remove('is-on'); trail.classList.remove('is-on', 'is-fade'); }
+    // Trait de lumière d'AÏRA jusqu'au bord de l'élément désigné : il s'arrête au contour, sans jamais entrer dedans.
+    function drawTrail(r, m) {
+      const a = btn.getBoundingClientRect();
+      const fx = a.left + a.width / 2, fy = a.top + a.height * .42;
+      const L = r.left - m, R = r.right + m, T = r.top - m, B = r.bottom + m;
+      const tx = Math.min(Math.max(fx, L), R), ty = Math.min(Math.max(fy, T), B);
+      if (tx === fx && ty === fy) { trail.style.display = 'none'; return; }
+      trail.style.display = '';
+      const dx = tx - fx, dy = ty - fy, d = Math.hypot(dx, dy);
+      const sx = fx + dx / d * a.width * .48, sy = fy + dy / d * a.height * .48;   // départ hors du corps d'AÏRA
+      const cx = (sx + tx) / 2 - dy * .18, cy = (sy + ty) / 2 + dx * .18 - d * .08;
+      const path = `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+      trail.querySelector('.aira-tp').setAttribute('d', path);
+      trail.querySelector('.aira-tf').setAttribute('d', path);
+      const e = trail.querySelector('.aira-te'); e.setAttribute('cx', tx.toFixed(1)); e.setAttribute('cy', ty.toFixed(1));
+      const g = trail.querySelector('linearGradient');
+      g.setAttribute('x1', sx); g.setAttribute('y1', sy); g.setAttribute('x2', tx); g.setAttribute('y2', ty);
+      trail.dataset.mode = ring.dataset.mode;
+    }
 
     // Le bras et le regard d'AÏRA s'orientent vers la cible.
     function point(sel) {
@@ -970,14 +1056,32 @@
       if (c) c();
     }
 
+    // AÏRA se range à hauteur d'un élément (ex. le champ actif), seulement s'il y a la place à côté de lui.
+    let alignEl = null, alignRaf = 0;
+    function align(sel) { alignEl = sel ? find(sel) : null; placeAlign(); }
+    function placeAlign() {
+      if (alignRaf) return;
+      alignRaf = requestAnimationFrame(() => {
+        alignRaf = 0;
+        const n = alignEl;
+        if (!n || !visible(n) || root.classList.contains('is-min')) { root.style.bottom = ''; return; }
+        const r = n.getBoundingClientRect(), size = btn.getBoundingClientRect().height;
+        const free = root.dir === 'rtl' ? r.left : innerWidth - r.right;
+        if (free < 400 || r.bottom < 0 || r.top > innerHeight) { root.style.bottom = ''; return; }
+        // Assez haut pour que la bulle tienne au-dessus d'elle, jamais hors de l'écran.
+        const top = Math.min(Math.max(r.top + r.height / 2 - size / 2, 250), innerHeight - size - 14);
+        root.style.bottom = Math.round(innerHeight - top - size) + 'px';
+      });
+    }
     function minimize(on) {
       if (on) { closeMenu(); hush(); unring(); }
       root.classList.toggle('is-min', !!on);
       label();
+      if (alignEl) placeAlign();
     }
 
     return {
-      build, setLang, state, say, hush, speaking, openMenu, closeMenu, find,
+      build, setLang, state, say, hush, speaking, openMenu, closeMenu, menuEsc, find,
       menuOpen: () => !!menu && !menu.hidden,
       kind: () => kind,
       exists: (s) => visible(find(s)),
@@ -985,7 +1089,7 @@
       skipPortal: endPortal, inPortal: () => !!portalCb,
       hidden: () => !root || root.hidden,
       owns: (n) => !!root && (root.contains(n) || ring.contains(n)),
-      focusSelf: () => btn.focus({ preventScroll: true }),
+      focusSelf: () => btn.focus({ preventScroll: true }), align,
       lang: () => root.lang,
     };
   })();
@@ -1033,7 +1137,7 @@
       if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyA') { e.preventDefault(); UI.focusSelf(); return; }
       if (e.key !== 'Escape') return;
       if (UI.inPortal()) return UI.skipPortal();
-      if (UI.menuOpen()) return UI.closeMenu(true);
+      if (UI.menuOpen()) { e.preventDefault(); return UI.menuEsc(); }
       if (Prefs.get('clippy')) return Prefs.set('clippy', false);
       if (UI.speaking()) return Core.dismiss();
     }
@@ -1114,6 +1218,7 @@
     notify(event, data) { if (!boot()) return; return Core.handle(event, data); },
     help(name) { if (boot() && Core.help[name]) Core.help[name](); },
     open() { if (boot()) UI.openMenu(); },
+    align(sel) { if (boot()) UI.align(sel); },
     mute(on) { Prefs.set('muted', on !== false); },
     minimize(on) { Prefs.set('min', on !== false); },
     setLevel(n) { Prefs.set('level', Math.round(+n)); return Prefs.get('level'); },

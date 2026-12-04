@@ -1,9 +1,9 @@
 # Rapport de tests
 
 Tests de bout en bout exécutés sur la démo réelle : `python tests/run_tests.py`.
-Environnement : Playwright avec Chrome headless, page servie en HTTP local (comme GitHub Pages), Windows 11, le 2026-12-04.
+Environnement : Playwright avec Chrome headless, page servie en HTTP local (comme GitHub Pages), Windows 11, le 2026-12-04, en 360, 768 et 1280 px.
 
-**Résultats : 118/118 tests réussis**  (sortie brute : [tests/resultats.txt](tests/resultats.txt))
+**Résultats : 148/148 tests réussis**  (sortie brute : [tests/resultats.txt](tests/resultats.txt))
 
 | Résultat | Groupe | Test |
 |---|---|---|
@@ -23,6 +23,7 @@ Environnement : Playwright avec Chrome headless, page servie en HTTP local (comm
 | PASSED | 2-Contexte | Le formulaire marque aria-invalid |
 | PASSED | 2-Contexte | Plage invalide → « entre 2027 et 2046 » |
 | PASSED | 2-Contexte | Champ corrigé → halo retiré, visage apaisé |
+| PASSED | 6-Capsule | Un seul champ à la fois : « Suivant » passe au message |
 | PASSED | 2-Contexte | Message trop court → nombre exact de caractères |
 | PASSED | 2-Contexte | Mauvais code → indice (plaque de la salle Mars) |
 | PASSED | 2-Contexte | task_completed → état "happy" + bravo + étape suivante |
@@ -36,7 +37,7 @@ Environnement : Playwright avec Chrome headless, page servie en HTTP local (comm
 | PASSED | 3-Aide | « Guide-moi » entoure un élément réel |
 | PASSED | 3-Aide | Bouton « Y aller » : navigation réelle |
 | PASSED | 3-Aide | « Aide-moi » sur la mission : consigne + champ désigné |
-| PASSED | 3-Aide | Aucun bouton factice : 5 aides branchées |
+| PASSED | 3-Aide | Aucun bouton factice : 3 aides + Réglages en orbite, « Explique ce lieu » dans « Où suis-je ? » |
 | PASSED | 2-Contexte | user_idle (45 s) → suggestion douce |
 | PASSED | 2-Contexte | user_idle : pas de répétition au même endroit |
 | PASSED | 2-Contexte | user_idle : ne coupe pas une lecture (texte sélectionné) |
@@ -72,7 +73,7 @@ Environnement : Playwright avec Chrome headless, page servie en HTTP local (comm
 | PASSED | Créativité | Personnalité ne lève jamais le silence |
 | PASSED | 5-Accessibilité | Alt+A amène le focus sur AÏRA |
 | PASSED | 5-Accessibilité | Entrée ouvre le menu, focus sur la 1re aide |
-| PASSED | 5-Accessibilité | Tab parcourt les actions du menu |
+| PASSED | 5-Accessibilité | Flèches : on tourne autour d’AÏRA |
 | PASSED | 5-Accessibilité | Aide déclenchable au clavier |
 | PASSED | 5-Accessibilité | aria-live annonce le message |
 | PASSED | 5-Accessibilité | Échap ferme le menu et rend le focus |
@@ -98,13 +99,13 @@ Environnement : Playwright avec Chrome headless, page servie en HTTP local (comm
 | PASSED | Intelligence | Mémoire de visite → « Remplir ORBIT-46 » (une étape économisée) |
 | PASSED | Intelligence | Parcours complet → vraie réussite (capsule scellée) |
 | PASSED | Qualité | Aucune erreur (parcours intelligent) |
-| PASSED | Clarté | Parcours jury fermé par défaut (0/5) |
+| PASSED | Clarté | Parcours jury : 5 étoiles éteintes, panneau fermé |
 | PASSED | Parcours jury | Scénario « ctx » réellement joué et vérifié (✓) |
 | PASSED | Parcours jury | Scénario « help » réellement joué et vérifié (✓) |
 | PASSED | Parcours jury | Scénario « ctl » réellement joué et vérifié (✓) |
 | PASSED | Parcours jury | Scénario « acc » réellement joué et vérifié (✓) |
 | PASSED | Parcours jury | Scénario « orig » réellement joué et vérifié (✓) |
-| PASSED | Parcours jury | Compteur 5/5 |
+| PASSED | Parcours jury | 5 étoiles allumées + nom accessible « 5 sur 5 » |
 | PASSED | Parcours jury | Contrôle : « 0 message automatique pendant le silence » mesuré |
 | PASSED | Parcours jury | Le silence est levé après le scénario |
 | PASSED | Clarté | Échap ferme les réglages sans congédier le message d’AÏRA |
@@ -123,7 +124,36 @@ Environnement : Playwright avec Chrome headless, page servie en HTTP local (comm
 | PASSED | Affichage | 1280px : la bulle et AÏRA ne recouvrent aucun élément |
 | PASSED | Affichage | 1280px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus) |
 | PASSED | Qualité | 1280px : 0 erreur console, 0 fichier manquant |
-| PASSED | Qualité | Chargement : 207 ms, 181 Ko au total (< 1 s, < 250 Ko) |
+| PASSED | 1-Orbite | 1280px : 4 bulles autour d’AÏRA, dans l’écran, sans chevauchement, focus sur Guide-moi |
+| PASSED | 1-Orbite | 1280px : Réglages = 2e orbite (Retour, Silence, Réduire, Clippy, Langue + Présence), focus sur Silence |
+| PASSED | 1-Orbite | 1280px : le curseur Présence change le niveau (Discrète ↔ Bavarde) |
+| PASSED | 2-Corps | 1280px : l’éclat des ailes suit la présence |
+| PASSED | 1-Orbite | 1280px : Échap → retour à la 1re orbite, focus sur Réglages |
+| PASSED | 1-Orbite | 1280px : Échap → fermeture, focus rendu à AÏRA |
+| PASSED | 2-Corps | 1280px : silence → doigt sur la bouche, ailes repliées |
+| PASSED | 2-Corps | 1280px : réduite → petite bulle de cristal (tête cachée, cristal visible) |
+| PASSED | 2-Corps | 1280px : un clic sur le cristal rappelle AÏRA |
+| PASSED | 4-Trait | 1280px : trait de lumière d’AÏRA jusqu’au bord de l’élément, sans entrer dedans ni le couvrir |
+| PASSED | 5-Ligne du temps | 1280px : 4 salles = 4 pastilles, salle courante marquée, progression et « visitée » annoncées |
+| PASSED | 5-Ligne du temps | 1280px : la progression avance (salle 3 → 2/3 de la ligne) |
+| PASSED | 6-Capsule | 1280px : AÏRA se range à hauteur du champ actif, sans le couvrir |
+| PASSED | Qualité | 1280px : 0 erreur console (orbite, corps, trait, ligne du temps, capsule) |
+| PASSED | 1-Orbite | 360px : 4 bulles autour d’AÏRA, dans l’écran, sans chevauchement, focus sur Guide-moi |
+| PASSED | 1-Orbite | 360px : Réglages = 2e orbite (Retour, Silence, Réduire, Clippy, Langue + Présence), focus sur Silence |
+| PASSED | 1-Orbite | 360px : le curseur Présence change le niveau (Discrète ↔ Bavarde) |
+| PASSED | 2-Corps | 360px : l’éclat des ailes suit la présence |
+| PASSED | 1-Orbite | 360px : Échap → retour à la 1re orbite, focus sur Réglages |
+| PASSED | 1-Orbite | 360px : Échap → fermeture, focus rendu à AÏRA |
+| PASSED | 2-Corps | 360px : silence → doigt sur la bouche, ailes repliées |
+| PASSED | 2-Corps | 360px : réduite → petite bulle de cristal (tête cachée, cristal visible) |
+| PASSED | 2-Corps | 360px : un clic sur le cristal rappelle AÏRA |
+| PASSED | 4-Trait | 360px : trait de lumière d’AÏRA jusqu’au bord de l’élément, sans entrer dedans ni le couvrir |
+| PASSED | 5-Ligne du temps | 360px : 4 salles = 4 pastilles, salle courante marquée, progression et « visitée » annoncées |
+| PASSED | 5-Ligne du temps | 360px : la progression avance (salle 3 → 2/3 de la ligne) |
+| PASSED | 6-Capsule | 360px : pas de place à côté → AÏRA reste dans son coin, sans couvrir le champ |
+| PASSED | Qualité | 360px : 0 erreur console (orbite, corps, trait, ligne du temps, capsule) |
+| PASSED | 5-Accessibilité | Mouvement réduit : orbite et cristal sans aucune animation |
+| PASSED | Qualité | Chargement : 232 ms, 200 Ko au total (< 1 s, < 250 Ko) |
 | PASSED | Intégration | Deux lignes suffisent : montage auto + notify sans config |
 
 ## Non exécuté (NOT RUN)

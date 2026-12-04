@@ -18,6 +18,8 @@
     examine: { fr: 'Examiner', en: 'Examine', ar: 'تفحّص' },
     close: { fr: 'Refermer', en: 'Close', ar: 'أغلق' },
     discovered: { fr: 'Découvert', en: 'Discovered', ar: 'تم اكتشافه' },
+    timeline: { fr: 'Ligne du temps du musée, 2006 à 2046', en: 'Museum timeline, 2006 to 2046', ar: 'خط زمن المتحف، من 2006 إلى 2046' },
+    juryStars: (n) => ({ fr: `Parcours jury : ${n} élément(s) sur 5 vérifié(s)`, en: `Jury tour: ${n} of 5 verified`, ar: `مسار اللجنة: ${n} من 5 تم التحقق منها` }),
   };
 
   const ROOMS = [
@@ -92,6 +94,9 @@
       codeHelp: { fr: 'Format : 5 lettres, un tiret, 2 chiffres. Il est caché dans le musée.', en: 'Format: 5 letters, a dash, 2 digits. It’s hidden in the museum.', ar: 'الصيغة: 5 أحرف، شرطة، رقمان. إنه مخبّأ في المتحف.' },
       codeHint: { fr: 'Ce n’est pas le bon code : il est gravé sur la plaque de la salle « Cap sur Mars ».', en: 'That’s not the right code: it’s engraved on the plaque in the “Bound for Mars” room.', ar: 'ليس هذا الرمز الصحيح: إنه محفور على اللوحة في قاعة «نحو المريخ».' },
       submit: { fr: 'Sceller la capsule', en: 'Seal the capsule', ar: 'اختم الكبسولة' },
+      next: { fr: 'Suivant', en: 'Next', ar: 'التالي' },
+      prev: { fr: 'Précédent', en: 'Back', ar: 'السابق' },
+      stepOf: (i, t) => ({ fr: `Étape ${i} sur 3 · ${t.fr}`, en: `Step ${i} of 3 · ${t.en}`, ar: `الخطوة ${i} من 3 · ${t.ar}` }),
       err: {
         required: { fr: 'Ce champ est obligatoire.', en: 'This field is required.', ar: 'هذا الحقل إلزامي.' },
         out_of_range: { fr: 'Choisissez une année entre 2027 et 2046.', en: 'Choose a year between 2027 and 2046.', ar: 'اختر سنة بين 2027 و2046.' },
@@ -198,21 +203,26 @@
   }
 
   /* ---------- Navigation ---------- */
+  // Ligne du temps cliquable : le hall, les 4 salles de 2006 à 2046 (une pastille chacune), la sortie.
   function renderNav() {
-    const items = [['hall', UI.hall]].concat(ROOMS.map((r) => [r.id, r.title]), [['end', UI.end]]);
-    $('#nav').innerHTML = items.map(([id, label]) => {
-      const href = roomById(id) ? '#/room/' + id : '#/' + id;
-      return `<li><a id="nav-${id}" href="${href}">${esc(tr(label))}</a></li>`;
-    }).join('');
+    $('#nav').innerHTML = `<li><a id="nav-hall" class="tl-pill" href="#/hall">${esc(tr(UI.hall))}</a></li>
+      <li class="tl-rail"><span class="tl-y" aria-hidden="true">2006</span><ol class="tl-rooms" aria-label="${esc(tr(UI.timeline))}">${ROOMS.map((r, i) => `
+        <li style="--h:${r.hue}"><a id="nav-${r.id}" class="tl-dot" href="#/room/${r.id}"><span class="tl-n" aria-hidden="true">${i + 1}</span><span class="tl-t">${esc(tr(r.title))}<small>${r.era}</small></span></a></li>`).join('')}
+      </ol><span class="tl-y" aria-hidden="true">2046</span></li>
+      <li><a id="nav-end" class="tl-pill" href="#/end">${esc(tr(UI.end))}</a></li>`;
     markNav();
   }
   function markNav() {
     const j = Aira.journey;
     $$('#nav a').forEach((a) => {
-      const id = a.id.slice(4);
+      const id = a.id.slice(4), r = roomById(id), v = j.visited.indexOf(id) >= 0;
       if (id === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      a.classList.toggle('is-visited', j.visited.indexOf(id) >= 0);
+      a.classList.toggle('is-visited', v);
+      if (r) a.setAttribute('aria-label', `${tr(UI.room)} ${ROOMS.indexOf(r) + 1} · ${tr(r.title)}, ${r.era}${v ? ', ' + tr(UI.visited) : ''}`);
     });
+    // Progression : la ligne se remplit jusqu'à la salle visitée la plus lointaine.
+    const last = ROOMS.reduce((m, r, i) => (j.visited.indexOf(r.id) >= 0 ? i : m), -1);
+    const rail = $('.tl-rooms'); if (rail) rail.style.setProperty('--p', last < 0 ? 0 : last / (ROOMS.length - 1));
   }
 
   /* ---------- Vues ---------- */
@@ -239,13 +249,18 @@
       return `<div class="sealed" role="status"><div class="sealed-orb" aria-hidden="true"></div><h3 tabindex="-1">${esc(tr(P.done))}</h3>
         <p>${esc(tr(P.doneText).replace('{y}', sealed))}</p><button type="button" class="btn btn-ghost" id="cap-again">${esc(tr(P.again))}</button></div>`;
     }
-    const field = (id, label, help, input) => `<div class="field"><label for="${id}">${esc(tr(label))}</label>${input}
+    // Un seul champ à la fois : moins de charge, et AÏRA se place à sa hauteur.
+    const st = step(), labels = [P.year, P.msg, P.code];
+    const field = (i, id, label, help, input) => `<div class="field" data-i="${i}"${i === st ? '' : ' hidden'}><label for="${id}">${esc(tr(label))}</label>${input}
       <p class="help" id="${id}-help">${esc(tr(help))}</p><p class="err" id="${id}-err" hidden></p></div>`;
     return `<form id="capsule" class="capsule" novalidate>
-      ${field('cap-year', P.year, P.yearHelp, '<input id="cap-year" name="year" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="cap-year-help cap-year-err">')}
-      ${field('cap-msg', P.msg, P.msgHelp, '<textarea id="cap-msg" name="msg" rows="3" required aria-describedby="cap-msg-help cap-msg-err"></textarea>')}
-      ${field('cap-code', P.code, P.codeHelp, '<input id="cap-code" name="code" type="text" autocomplete="off" spellcheck="false" required aria-describedby="cap-code-help cap-code-err">')}
-      <button type="submit" class="btn btn-main">${esc(tr(P.submit))}</button>
+      <div class="steps">${labels.map((l, i) => `<button type="button" class="step-dot${i < st ? ' is-past' : ''}" data-step="${i}" aria-label="${esc(tr(P.stepOf(i + 1, l)))}"${i === st ? ' aria-current="step"' : ''}></button>`).join('')}
+        <p class="step-n" id="cap-step" aria-live="polite">${esc(tr(P.stepOf(st + 1, labels[st])))}</p></div>
+      ${field(0, 'cap-year', P.year, P.yearHelp, '<input id="cap-year" name="year" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="cap-year-help cap-year-err">')}
+      ${field(1, 'cap-msg', P.msg, P.msgHelp, '<textarea id="cap-msg" name="msg" rows="3" required aria-describedby="cap-msg-help cap-msg-err"></textarea>')}
+      ${field(2, 'cap-code', P.code, P.codeHelp, '<input id="cap-code" name="code" type="text" autocomplete="off" spellcheck="false" required aria-describedby="cap-code-help cap-code-err">')}
+      <div class="step-acts">${st > 0 ? `<button type="button" class="btn btn-ghost" id="cap-prev">${esc(tr(P.prev))}</button>` : ''}
+        <button type="submit" class="btn btn-main">${esc(tr(st < 2 ? P.next : P.submit))}</button></div>
     </form>`;
   }
 
@@ -288,6 +303,7 @@
     v.innerHTML = room ? viewRoom(room) : r.id === 'end' ? viewEnd() : viewHall();
     v.dataset.view = room ? 'room' : r.id;
     restoreForm();
+    alignAira();
     document.title = (room ? tr(room.title) : r.id === 'end' ? tr(PAGES.end.title) : tr(UI.hall)) + ' · Museum 2046 · AÏRA';
     markNav();
     if (focus) { const h = $('h1', v); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
@@ -335,7 +351,29 @@
     const f = $('#capsule'); if (!f) return;
     try { const k = JSON.parse(sessionStorage.getItem(DRAFT)); if (k) { f.year.value = k.y; f.msg.value = k.m; f.code.value = k.c; } } catch (e) { /* */ }
   }
-  const setField = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); };
+  const STEP = 'demo:step', FIELDS = ['cap-year', 'cap-msg', 'cap-code'];
+  const step = () => Math.min(2, Math.max(0, +sessionStorage.getItem(STEP) || 0));
+  function setStep(i, focus) {
+    sessionStorage.setItem(STEP, String(i));
+    if (!$('#capsule')) return;
+    saveDraft();
+    const errs = $$('#capsule .err').map((e) => [e.id, e.textContent, e.hidden]);
+    const inv = $$('#capsule [aria-invalid]').map((e) => e.id);
+    $('#capsule').outerHTML = missionBody();
+    restoreForm();
+    errs.forEach(([id, t, h]) => { const e = document.getElementById(id); e.textContent = t; e.hidden = h; });
+    inv.forEach((id) => document.getElementById(id).setAttribute('aria-invalid', 'true'));
+    const f = document.getElementById(FIELDS[i]);
+    if (focus !== false) f.focus({ preventScroll: true });
+    alignAira();
+  }
+  // AÏRA se range à hauteur du champ actif (seulement s'il y a la place à côté, sinon elle reste dans son coin).
+  function alignAira() { if (Aira.align) Aira.align(current === 'hall' && $('#capsule') ? '#' + FIELDS[step()] : null); }
+  function setField(sel, v) {
+    const i = FIELDS.indexOf(sel.slice(1));
+    if (i !== step()) setStep(i, false);
+    const el = $(sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus();
+  }
 
   function check(f) {
     const P = PAGES.hall;
@@ -346,20 +384,20 @@
       const bad = { el: f.year, reason: 'out_of_range', label: P.year, min: 2027, max: 2046 };
       // « 46 » ou « 2O46 » : l'intention est claire, AÏRA propose la correction (sans l'imposer).
       const guess = /^\d{2}$/.test(y) && n >= 27 && n <= 46 ? 2000 + n : /^2[0oO]\d\d$/.test(y) ? Number(y.replace(/[oO]/g, '0')) : null;
-      if (guess && guess >= 2027 && guess <= 2046) bad.fix = { label: P.fix.yearL(guess), text: P.fix.yearT(guess), run: () => setField(f.year, String(guess)) };
+      if (guess && guess >= 2027 && guess <= 2046) bad.fix = { label: P.fix.yearL(guess), text: P.fix.yearT(guess), run: () => setField('#cap-year', String(guess)) };
       return bad;
     }
     if (!m) return { el: f.msg, reason: 'required', label: P.msg };
     if (m.length < 20) return { el: f.msg, reason: 'too_short', label: P.msg, min: 20, length: m.length, fix: { text: P.fix.msgT } };
     const seen = Aira.journey.exhibits.indexOf(PLAQUE) >= 0;
-    const memFix = { label: P.fix.memL(CODE), text: P.fix.memT, run: () => setField(f.code, CODE) };
+    const memFix = { label: P.fix.memL(CODE), text: P.fix.memT, run: () => setField('#cap-code', CODE) };
     const goFix = { label: P.fix.goL, run: () => { saveDraft(); goTo('#/room/mars', '#ex-' + PLAQUE); } };
     if (!c) return { el: f.code, reason: 'required', label: P.code, fix: seen ? memFix : goFix };
     if (!/^[A-Z]{5}-\d{2}$/.test(c)) {
       const norm = c.replace(/[^A-Z0-9]/g, '');
       if (/^[A-Z]{5}\d{2}$/.test(norm)) {
         const fixed = norm.slice(0, 5) + '-' + norm.slice(5);
-        return { el: f.code, reason: 'pattern', label: P.code, example: 'ABCDE-12', fix: { label: P.fix.fmtL(fixed), text: P.fix.fmtT, run: () => setField(f.code, fixed) } };
+        return { el: f.code, reason: 'pattern', label: P.code, example: 'ABCDE-12', fix: { label: P.fix.fmtL(fixed), text: P.fix.fmtT, run: () => setField('#cap-code', fixed) } };
       }
       return { el: f.code, reason: 'pattern', label: P.code, example: 'ABCDE-12', fix: seen ? memFix : goFix };
     }
@@ -370,7 +408,11 @@
   function submit(f) {
     $$('.err', f).forEach((x) => { x.hidden = true; x.textContent = ''; });
     $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid'));
-    const bad = check(f);
+    let bad = check(f);
+    const st = step(), at = bad ? FIELDS.indexOf(bad.el.id) : 3;
+    // Le champ actif est bon et l'erreur concerne une étape suivante (pas encore remplie) : on avance simplement.
+    if (at > st && st < 2) { setStep(st + 1); return false; }
+    if (bad && at !== st) { setStep(at, false); f = $('#capsule'); bad = check(f); }
     if (bad) {
       const err = $('#' + bad.el.id + '-err');
       err.textContent = bad.reason === 'mismatch' ? tr(PAGES.hall.codeHint) : tr(PAGES.hall.err[bad.reason]);
@@ -384,7 +426,7 @@
       return false;
     }
     sessionStorage.setItem('demo:sealed', f.year.value.trim());
-    sessionStorage.removeItem(DRAFT);
+    sessionStorage.removeItem(DRAFT); sessionStorage.removeItem(STEP);
     render(false);
     $('.sealed h3').focus();
     Aira.notify('task_completed', { task: 'capsule' });
@@ -400,7 +442,9 @@
     }
   });
   document.addEventListener('click', (e) => {
-    if (e.target.id === 'cap-again') { sessionStorage.removeItem('demo:sealed'); render(false); $('#cap-year').focus(); }
+    if (e.target.id === 'cap-again') { sessionStorage.removeItem('demo:sealed'); render(false); $('#cap-year').focus(); alignAira(); }
+    if (e.target.id === 'cap-prev') setStep(Math.max(0, step() - 1));
+    const d = e.target.closest('.step-dot'); if (d) setStep(+d.dataset.step);
   });
 
   /* ---------- Petits menus de l'en-tête (réglages, langue, parcours jury) ---------- */
@@ -515,12 +559,13 @@
   }
   function renderJury() {
     const done = Object.keys(proof).filter((k) => proof[k]).length;
-    $('#jury-count').textContent = done + '/5';
+    JURY.items.forEach((it, i) => { const st = $('#jury-btn .star:nth-child(' + (i + 1) + ')'); if (st) st.classList.toggle('is-lit', proof[it.id]); });
+    $('#jury-btn').setAttribute('aria-label', tr(UI.juryStars(done)));
     $('#jury-btn').classList.toggle('is-done', done === 5);
     const box = $('#jury-body');
     if ($('#jury').hidden && box.childElementCount) return;
     box.innerHTML = `<p class="help">${esc(tr(JURY.intro))}</p><ol class="jury-list">${JURY.items.map((it) => `
-      <li class="${proof[it.id] ? 'is-ok' : ''}"><div><b>${esc(tr(it.n))}</b>${proof[it.id] ? ` <span class="ok">✓ ${esc(tr(JURY.ok))}</span>` : ''}
+      <li class="${proof[it.id] ? 'is-ok' : ''}"><span class="star${proof[it.id] ? ' is-lit' : ''}" aria-hidden="true"></span><div><b>${esc(tr(it.n))}</b>${proof[it.id] ? ` <span class="ok">✓ ${esc(tr(JURY.ok))}</span>` : ''}
         <p>${esc(tr(it.d))}</p>${it.id === 'ctl' && ctlNote ? `<p class="res">${esc(ctlNote)}</p>` : ''}</div>
         <button type="button" class="btn btn-ghost btn-sm" data-jury="${it.id}">${esc(tr(JURY.run))}<span class="sr-only"> : ${esc(tr(it.n))}</span></button></li>`).join('')}</ol>`;
   }
@@ -546,7 +591,7 @@
       goTo('#/room/' + nextRoom()); await wait(2400);
       const b = $('[data-ex][aria-expanded="false"]'); if (b) b.click(); await wait(1800);
       goTo('#/hall'); await wait(700);
-      const f = $('#capsule'); if (f) { f.year.value = ''; f.requestSubmit(); }
+      if ($('#capsule')) { setStep(0); const f = $('#capsule'); f.year.value = ''; f.requestSubmit(); }
     },
     async ctx() {
       goTo('#/hall'); await wait(500);
@@ -554,7 +599,7 @@
       const f = $('#capsule');
       f.year.value = '2046'; if (f.msg.value.trim().length < 20) f.msg.value = 'Bonjour 2046, ici le jury de 2026 !';
       f.code.value = 'orbit 46'; saveDraft();
-      f.requestSubmit();
+      setStep(2); $('#capsule').requestSubmit();
     },
     async help() { Aira.help('guide'); },
     async ctl() {

@@ -109,10 +109,12 @@ with sync_playwright() as pw:
     check('2-Contexte', 'Plage invalide → « entre 2027 et 2046 »', 'entre 2027 et 2046' in b['text'], b)
     p.fill('#cap-year', '2040'); p.wait_for_timeout(150)
     check('2-Contexte', 'Champ corrigé → halo retiré, visage apaisé', (not ring_on(p)) and state(p) == 'calm', state(p))
+    p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
+    check('6-Capsule', 'Un seul champ à la fois : « Suivant » passe au message', p.is_visible('#cap-msg') and p.is_hidden('#cap-year') and p.is_hidden('#cap-code'))
     p.fill('#cap-msg', 'salut'); p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
     b = bub(p)
     check('2-Contexte', 'Message trop court → nombre exact de caractères', 'au moins 20' in b['text'] and 'il y en a 5' in b['text'], b)
-    p.fill('#cap-msg', 'Bonjour le futur, gardez la planète belle.')
+    p.fill('#cap-msg', 'Bonjour le futur, gardez la planète belle.'); p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
     p.fill('#cap-code', 'ABCDE-12'); p.click('#capsule button[type=submit]'); p.wait_for_timeout(300)
     b = bub(p)
     check('2-Contexte', 'Mauvais code → indice (plaque de la salle Mars)', 'plaque' in b['text'], b)
@@ -126,9 +128,9 @@ with sync_playwright() as pw:
     b = bub(p)
     check('3-Aide', '« Où suis-je ? » : lieu actuel + précédent + salles', 'Tu es dans' in b['text'] and 'Avant' in b['text'] and 'sur 4' in b['text'], b)
     check('3-Aide', '« Où suis-je ? » désigne le lien réel du lieu', ring_on(p))
-    menu(p, 'explain')
+    menu(p, 'where'); p.click('.aira-act >> text=Explique ce lieu'); p.wait_for_timeout(900)
     b1 = bub(p)['text']
-    menu(p, 'explain')
+    p.evaluate("Aira.help('explain')"); p.wait_for_timeout(900)
     b2 = bub(p)['text']
     check('3-Aide', '« Explique ce lieu » : explication réelle, puis « Rappel » sans répéter', 'Le hall réunit' in b1 and b2.startswith('Rappel'), (b1[:40], b2[:40]))
     menu(p, 'next')
@@ -146,10 +148,10 @@ with sync_playwright() as pw:
     check('3-Aide', 'Bouton « Y aller » : navigation réelle', p.evaluate('location.hash') != before, (before, p.evaluate('location.hash')))
     p.click('#nav-hall'); p.wait_for_timeout(300)
     p.click('#cap-again'); p.wait_for_timeout(200)
-    menu(p, 'assist')
+    p.evaluate("Aira.help('assist')"); p.wait_for_timeout(900)
     b = bub(p)
     check('3-Aide', '« Aide-moi » sur la mission : consigne + champ désigné', 'formulaire' in b['text'] and ring_on(p), b)
-    check('3-Aide', 'Aucun bouton factice : 5 aides branchées', p.evaluate("document.querySelectorAll('.aira-menu [data-help]').length") == 5)
+    check('3-Aide', 'Aucun bouton factice : 3 aides + Réglages en orbite, « Explique ce lieu » dans « Où suis-je ? »', p.evaluate("document.querySelectorAll('.aira-menu [data-ring=help] .aira-orb').length") == 4 and 'Le hall réunit' in b1)
 
     # Inactivité : une fois par lieu, jamais pendant une lecture
     p.click('#nav-hall'); p.wait_for_timeout(300); p.keyboard.press('Escape')
@@ -191,7 +193,7 @@ with sync_playwright() as pw:
 
     # ================= 4. Contrôle utilisateur =================
     ctx, p = fresh(); enter(p); p.keyboard.press('Escape')
-    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="min"]'); p.wait_for_timeout(200)
+    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-go="set"]'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="min"]'); p.wait_for_timeout(200)
     check('4-Contrôle', 'Réduire : AÏRA devient une pastille', p.evaluate("document.querySelector('.aira').classList.contains('is-min')"))
     p.click('#nav-web'); p.wait_for_timeout(300)
     check('4-Contrôle', 'Réduite : aucun message automatique', bub(p)['kind'] is None)
@@ -200,7 +202,7 @@ with sync_playwright() as pw:
     p.click('.aira-btn'); p.wait_for_timeout(200)
     check('4-Contrôle', 'Restaurer en un clic', not p.evaluate("document.querySelector('.aira').classList.contains('is-min')"))
     # Silence
-    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="muted"]'); p.wait_for_timeout(200)
+    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-go="set"]'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="muted"]'); p.wait_for_timeout(200)
     p.keyboard.press('Escape')
     p.click('#nav-ia'); p.wait_for_timeout(300)
     check('4-Contrôle', 'Silence : pas d’intro de salle', bub(p)['kind'] is None, bub(p))
@@ -215,7 +217,7 @@ with sync_playwright() as pw:
     check('4-Contrôle', 'Silence : l’aide demandée répond quand même', 'Tu es dans' in bub(p)['text'])
     p.evaluate('Aira.mute(false)'); p.wait_for_timeout(100)
     # Clippy
-    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="clippy"]'); p.wait_for_timeout(300)
+    p.click('.aira-btn'); p.wait_for_timeout(150); p.click('.aira-menu [data-go="set"]'); p.wait_for_timeout(150); p.click('.aira-menu [data-pref="clippy"]'); p.wait_for_timeout(300)
     b = bub(p)
     check('4-Contrôle', 'Mode Clippy activable + bouton « Arrêter »', b['kind'] == 'clippy' and p.evaluate("[...document.querySelectorAll('.aira-act')].some(x => /Arrêter/.test(x.textContent))"))
     p.keyboard.press('Escape'); p.wait_for_timeout(100)
@@ -267,9 +269,9 @@ with sync_playwright() as pw:
     check('5-Accessibilité', 'Alt+A amène le focus sur AÏRA', p.evaluate("document.activeElement === document.querySelector('.aira-btn')"))
     p.keyboard.press('Enter'); p.wait_for_timeout(200)
     check('5-Accessibilité', 'Entrée ouvre le menu, focus sur la 1re aide', p.evaluate("!document.getElementById('aira-menu').hidden && document.activeElement.dataset.help === 'guide'"))
-    p.keyboard.press('Tab'); p.keyboard.press('Tab')
-    check('5-Accessibilité', 'Tab parcourt les actions du menu', p.evaluate("document.activeElement.dataset.help === 'where'"))
-    p.keyboard.press('Shift+Tab'); p.keyboard.press('Enter'); p.wait_for_timeout(900)
+    p.keyboard.press('ArrowDown'); p.keyboard.press('ArrowDown')
+    check('5-Accessibilité', 'Flèches : on tourne autour d’AÏRA', p.evaluate("document.activeElement.dataset.help === 'next'"))
+    p.keyboard.press('ArrowUp'); p.keyboard.press('Enter'); p.wait_for_timeout(900)
     check('5-Accessibilité', 'Aide déclenchable au clavier', bub(p)['text'] != '')
     live = p.evaluate("document.querySelector('.aira-live').textContent")
     check('5-Accessibilité', 'aria-live annonce le message', live == bub(p)['text'] and live != '', live)
@@ -307,7 +309,7 @@ with sync_playwright() as pw:
     check('5-Accessibilité', 'Arabe : RTL page + AÏRA à gauche', d == ['rtl', 'rtl', True], d)
     check('5-Accessibilité', 'Arabe : premier message traduit', 'آيرا' in bub(p)['text'], bub(p))
     p.evaluate("Aira.setLang('en')"); p.wait_for_timeout(200)
-    check('5-Accessibilité', 'Changement de langue → page et AÏRA en anglais, LTR', p.evaluate("document.documentElement.dir === 'ltr' && document.querySelector('#jury-btn [data-t]').textContent === 'Jury tour'"))
+    check('5-Accessibilité', 'Changement de langue → page et AÏRA en anglais, LTR', p.evaluate("document.documentElement.dir === 'ltr' && document.querySelector('#jury-btn').getAttribute('aria-label').startsWith('Jury tour')"))
     check('Qualité', 'Aucune erreur JS (a11y/langues)', not p.errors, p.errors)
     ctx.close()
 
@@ -321,11 +323,11 @@ with sync_playwright() as pw:
     check('Intelligence', 'Année « 46 » → AÏRA propose « Mettre 2046 » sans l’imposer', 'Mettre 2046' in a and p.input_value('#cap-year') == '46', a)
     p.click('.aira-act >> text=Mettre 2046'); p.wait_for_timeout(200)
     check('Intelligence', 'Correction appliquée seulement après le clic, halo retiré', p.input_value('#cap-year') == '2046' and not ring_on(p))
-    p.fill('#cap-msg', 'court'); submit(p)
+    submit(p); p.fill('#cap-msg', 'court'); submit(p)
     b, a = bub(p), acts_of(p)
     check('Intelligence', 'Message trop court : AÏRA n’écrit jamais le message à la place du visiteur', 'jamais à ta place' in b['text'] and a == ['Montrer le champ'], (b, a))
     msg = 'Bonjour 2046, ici la Nuit de l’Info !'
-    p.fill('#cap-msg', msg); p.fill('#cap-code', 'orbit 46'); submit(p)
+    p.fill('#cap-msg', msg); submit(p); p.fill('#cap-code', 'orbit 46'); submit(p)
     a = acts_of(p)
     check('Intelligence', 'Code « orbit 46 » → proposition « Corriger en ORBIT-46 »', 'Corriger en ORBIT-46' in a, a)
     p.fill('#cap-code', 'ZZZZZ-99'); submit(p)
@@ -348,7 +350,8 @@ with sync_playwright() as pw:
 
     # ================= Parcours jury, réglages, langue =================
     ctx, p = fresh(); enter(p); p.keyboard.press('Escape')
-    check('Clarté', 'Parcours jury fermé par défaut (0/5)', p.is_hidden('#jury') and p.text_content('#jury-count') == '0/5')
+    lit = lambda: p.evaluate("document.querySelectorAll('#jury-btn .star.is-lit').length")
+    check('Clarté', 'Parcours jury : 5 étoiles éteintes, panneau fermé', p.is_hidden('#jury') and lit() == 0 and p.evaluate("document.querySelectorAll('#jury-btn .star').length") == 5)
     for k, w in (('ctx', 1500), ('help', 1800), ('ctl', 3500), ('acc', 600), ('orig', 9000)):
         if p.is_hidden('#jury'): p.click('#jury-btn'); p.wait_for_timeout(200)
         p.click(f'[data-jury="{k}"]'); p.wait_for_timeout(w)
@@ -356,7 +359,7 @@ with sync_playwright() as pw:
         ok = p.evaluate(f"document.querySelector('[data-jury=\"{k}\"]').closest('li').classList.contains('is-ok')")
         check('Parcours jury', f'Scénario « {k} » réellement joué et vérifié (✓)', ok)
         p.click('#jury-btn'); p.wait_for_timeout(100)
-    check('Parcours jury', 'Compteur 5/5', p.text_content('#jury-count') == '5/5', p.text_content('#jury-count'))
+    check('Parcours jury', '5 étoiles allumées + nom accessible « 5 sur 5 »', lit() == 5 and '5 élément' in p.get_attribute('#jury-btn', 'aria-label'), p.get_attribute('#jury-btn', 'aria-label'))
     p.click('#jury-btn'); p.wait_for_timeout(150)
     check('Parcours jury', 'Contrôle : « 0 message automatique pendant le silence » mesuré', '0 message' in p.text_content('#jury'), p.text_content('#jury'))
     p.keyboard.press('Escape'); p.wait_for_timeout(100)
@@ -392,12 +395,83 @@ with sync_playwright() as pw:
                 return [b, a].some(z => r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top); }).length; })()""")
             check('Affichage', f'{w}px : la bulle et AÏRA ne recouvrent aucun élément', hit == 0, hit)
         p.keyboard.press('Escape')
-        p.fill('#cap-msg', 'x'); p.fill('#cap-year', ''); p.click('#capsule button[type=submit]'); p.wait_for_timeout(1200)
+        p.fill('#cap-year', ''); p.click('#capsule button[type=submit]'); p.wait_for_timeout(1200)
         free = p.evaluate("""(() => { const f = document.getElementById('cap-year'), r = f.getBoundingClientRect();
             return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === f; })()""")
         check('Affichage', f'{w}px : le champ en erreur reste visible et cliquable (ni bulle ni AÏRA dessus)', free)
         check('Qualité', f'{w}px : 0 erreur console, 0 fichier manquant', not p.errors, p.errors)
         ctx.close()
+
+    # ================= Orbite, corps, trait de lumière, ligne du temps, alignement (360 et 1280) =================
+    for (w, h, lg) in ((1280, 820, 'fr'), (360, 740, 'ar')):
+        ctx, p = fresh(size=(w, h), qs='?lang=' + lg); enter(p); p.keyboard.press('Escape')
+        p.keyboard.press('Alt+a'); p.keyboard.press('Enter'); p.wait_for_timeout(600)
+        geo = p.evaluate("""(() => { const bs = [...document.querySelectorAll('.aira-orbit:not([hidden]) .aira-orb')].map(b => b.getBoundingClientRect());
+            const out = bs.filter(r => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).length;
+            // chevauchement réel : cercle/cercle, ou cercle/rectangle pour le curseur de présence
+            const C = (r) => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, r: r.width / 2 });
+            const isRect = (r) => Math.abs(r.width - r.height) > 2;
+            const clash = (a, b) => { if (isRect(a) && isRect(b)) return true; if (isRect(a)) [a, b] = [b, a];
+              const c = C(a); if (!isRect(b)) { const d = C(b); return Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r; }
+              const x = Math.max(b.left, Math.min(c.x, b.right)), y = Math.max(b.top, Math.min(c.y, b.bottom)); return Math.hypot(c.x - x, c.y - y) < c.r; };
+            let hit = 0; bs.forEach((a, i) => bs.forEach((b, j) => { if (i < j && clash(a, b)) hit++; }));
+            return [bs.length, out, hit, document.activeElement.dataset.help]; })()""")
+        check('1-Orbite', f'{w}px : 4 bulles autour d’AÏRA, dans l’écran, sans chevauchement, focus sur Guide-moi', geo == [4, 0, 0, 'guide'], geo)
+        p.keyboard.press('End'); p.keyboard.press('Enter'); p.wait_for_timeout(600)
+        geo2 = p.evaluate("""(() => { const bs = [...document.querySelectorAll('.aira-orbit:not([hidden]) .aira-orb, .aira-orbit:not([hidden]) .aira-presence')].map(b => b.getBoundingClientRect());
+            const out = bs.filter(r => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).length;
+            // chevauchement réel : cercle/cercle, ou cercle/rectangle pour le curseur de présence
+            const C = (r) => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, r: r.width / 2 });
+            const isRect = (r) => Math.abs(r.width - r.height) > 2;
+            const clash = (a, b) => { if (isRect(a) && isRect(b)) return true; if (isRect(a)) [a, b] = [b, a];
+              const c = C(a); if (!isRect(b)) { const d = C(b); return Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r; }
+              const x = Math.max(b.left, Math.min(c.x, b.right)), y = Math.max(b.top, Math.min(c.y, b.bottom)); return Math.hypot(c.x - x, c.y - y) < c.r; };
+            let hit = 0; bs.forEach((a, i) => bs.forEach((b, j) => { if (i < j && clash(a, b)) hit++; }));
+            return [bs.length, out, hit, document.activeElement.dataset.pref]; })()""")
+        check('1-Orbite', f'{w}px : Réglages = 2e orbite (Retour, Silence, Réduire, Clippy, Langue + Présence), focus sur Silence', geo2 == [6, 0, 0, 'muted'], geo2)
+        p.focus('.aira-presence input'); p.keyboard.press('ArrowRight' if lg != 'ar' else 'ArrowLeft'); p.wait_for_timeout(150)
+        lvl = p.evaluate('Aira.prefs.level')
+        check('1-Orbite', f'{w}px : le curseur Présence change le niveau (Discrète ↔ Bavarde)', lvl in (0, 2) and lvl != 1, lvl)
+        check('2-Corps', f'{w}px : l’éclat des ailes suit la présence', p.evaluate("document.querySelector('.aira').dataset.level") == str(lvl))
+        p.keyboard.press('Escape'); p.wait_for_timeout(150)
+        check('1-Orbite', f'{w}px : Échap → retour à la 1re orbite, focus sur Réglages', p.evaluate("document.querySelector('.aira-menu').dataset.ring === 'help' && document.activeElement.dataset.go === 'set'"))
+        p.keyboard.press('Escape'); p.wait_for_timeout(150)
+        check('1-Orbite', f'{w}px : Échap → fermeture, focus rendu à AÏRA', p.evaluate("document.getElementById('aira-menu').hidden && document.activeElement === document.querySelector('.aira-btn')"))
+        p.evaluate('Aira.setLevel(1); Aira.mute(true)'); p.wait_for_timeout(600)
+        shh = p.evaluate("[getComputedStyle(document.querySelector('.ai-shh')).opacity, document.querySelector('.aira').dataset.muted]")
+        check('2-Corps', f'{w}px : silence → doigt sur la bouche, ailes repliées', shh == ['1', '1'], shh)
+        p.evaluate('Aira.mute(false); Aira.minimize(true)'); p.wait_for_timeout(700)
+        crys = p.evaluate("(() => { const r = document.querySelector('.aira').getBoundingClientRect(); return [Math.round(r.width), getComputedStyle(document.querySelector('.ai-head')).opacity, getComputedStyle(document.querySelector('.ai-core')).opacity]; })()")
+        check('2-Corps', f'{w}px : réduite → petite bulle de cristal (tête cachée, cristal visible)', crys[0] <= 48 and crys[1] == '0' and crys[2] == '1', crys)
+        p.click('.aira-btn'); p.wait_for_timeout(300)
+        check('2-Corps', f'{w}px : un clic sur le cristal rappelle AÏRA', not p.evaluate("document.querySelector('.aira').classList.contains('is-min')"))
+        p.keyboard.press('Escape'); p.click('#nav-web'); p.wait_for_timeout(400); p.keyboard.press('Escape')
+        p.evaluate("Aira.help('guide')"); p.wait_for_timeout(1300)
+        tr_ = p.evaluate("""(() => { const t = document.querySelector('.aira-trail'), e = t.querySelector('.aira-te');
+            const x = +e.getAttribute('cx'), y = +e.getAttribute('cy'), n = document.querySelector('#ex-web-1').getBoundingClientRect();
+            const inside = x > n.left && x < n.right && y > n.top && y < n.bottom;
+            return [t.classList.contains('is-on'), !!t.querySelector('.aira-tf').getAttribute('d'), inside, document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2) === document.querySelector('#ex-web-1')]; })()""")
+        check('4-Trait', f'{w}px : trait de lumière d’AÏRA jusqu’au bord de l’élément, sans entrer dedans ni le couvrir', tr_ == [True, True, False, True], tr_)
+        dots = p.evaluate("[document.querySelectorAll('.tl-dot').length, document.querySelector('#nav-web').getAttribute('aria-current'), getComputedStyle(document.querySelector('.tl-rooms')).getPropertyValue('--p').trim(), /visit/.test(document.querySelector('#nav-web').getAttribute('aria-label')) || /زيارتها/.test(document.querySelector('#nav-web').getAttribute('aria-label'))]")
+        check('5-Ligne du temps', f'{w}px : 4 salles = 4 pastilles, salle courante marquée, progression et « visitée » annoncées', dots[0] == 4 and dots[1] == 'page' and dots[3], dots)
+        p.click('#nav-climat'); p.wait_for_timeout(400)
+        check('5-Ligne du temps', f'{w}px : la progression avance (salle 3 → 2/3 de la ligne)', abs(float(p.evaluate("getComputedStyle(document.querySelector('.tl-rooms')).getPropertyValue('--p')")) - 2 / 3) < .01)
+        p.click('#nav-hall'); p.wait_for_timeout(500); p.keyboard.press('Escape')
+        p.fill('#cap-year', '2040'); p.click('#capsule button[type=submit]'); p.wait_for_timeout(900)
+        al = p.evaluate("""(() => { const a = document.querySelector('.aira-btn').getBoundingClientRect(), f = document.getElementById('cap-msg').getBoundingClientRect();
+            return [document.querySelector('.aira').style.bottom !== '', Math.abs((a.top + a.bottom) / 2 - (f.top + f.bottom) / 2) < 140, !(a.left < f.right && a.right > f.left && a.top < f.bottom && a.bottom > f.top)]; })()""")
+        if w >= 1100:
+            check('6-Capsule', f'{w}px : AÏRA se range à hauteur du champ actif, sans le couvrir', al == [True, True, True], al)
+        else:
+            check('6-Capsule', f'{w}px : pas de place à côté → AÏRA reste dans son coin, sans couvrir le champ', al[0] is False and al[2], al)
+        check('Qualité', f'{w}px : 0 erreur console (orbite, corps, trait, ligne du temps, capsule)', not p.errors, p.errors)
+        ctx.close()
+
+    ctx, p = fresh(reduced=True, wait=250); p.keyboard.press('Escape')
+    p.click('.aira-btn'); p.wait_for_timeout(200); p.click('.aira-menu [data-go="set"]'); p.wait_for_timeout(200)
+    an = p.evaluate("document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.aira')).length")
+    check('5-Accessibilité', 'Mouvement réduit : orbite et cristal sans aucune animation', an == 0, an)
+    ctx.close()
 
     # Vitesse de chargement (serveur local, sans cache)
     ctx = browser.new_context(); p = ctx.new_page(); p.goto(URL); p.wait_for_load_state('load'); p.wait_for_timeout(300)

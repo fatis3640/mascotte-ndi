@@ -26,6 +26,7 @@
   font: 15px/1.45 "Readex Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
+  transition: bottom .5s var(--soft);
 }
 .aira *, .aira *::before, .aira *::after { box-sizing: border-box; }
 .aira[hidden] { display: none; }
@@ -222,56 +223,89 @@
 }
 .aira-x:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 
-/* ---------- Menu ---------- */
-.aira-menu {
-  position: absolute; bottom: calc(100% + 4px); inset-inline-end: 6px;
-  width: min(300px, calc(100vw - 28px)); max-height: calc(100vh - var(--aira-size) - 40px); overflow: auto;
-  padding: 14px;
-  background: linear-gradient(160deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--line); border-radius: 18px;
-  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6);
-  opacity: 0; transform: translateY(8px) scale(.97); transform-origin: bottom right;
-  transition: opacity .2s, transform .28s var(--spring);
-}
-.aira[dir="rtl"] .aira-menu { transform-origin: bottom left; }
-.aira-menu.is-on { opacity: 1; transform: none; }
+/* ---------- Menu en orbite : les bulles tournent autour d'AÏRA ---------- */
+.aira-menu { position: absolute; inset: 0; pointer-events: none; }
 .aira-menu[hidden] { display: none; }
-.aira-mt { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #a9c8e0; }
-.aira-st { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .08); }
-.aira-help { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.aira-help button:first-child { grid-column: 1 / -1; background: var(--cyan); color: #061226; }
-.aira-help button:first-child:hover { background: #9af6ff; }
-.aira-menu button, .aira-menu select {
-  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
-  min-height: 40px; padding: 8px 10px; border-radius: 10px;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
-  text-align: start; transition: background .15s, border-color .15s;
+.aira-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.aira-orbit { position: absolute; inset: 0; }
+.aira-orbit[hidden] { display: none; }
+.aira-orbit::before { /* sillage de l'orbite, purement décoratif */
+  content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--r, 140px) * 2); height: calc(var(--r, 140px) * 2);
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  border: 1px dashed rgba(143, 246, 255, .28); opacity: 0; transition: opacity .3s;
 }
-.aira-menu button:hover { background: rgba(95, 240, 255, .14); border-color: var(--line); }
-.aira-menu button[aria-pressed="true"] { background: rgba(255, 211, 107, .18); border-color: var(--gold); }
-.aira-menu button[aria-pressed="true"]::after { content: " ✓"; color: var(--gold); }
-.aira-menu button[aria-disabled="true"] { opacity: .7; cursor: not-allowed; }
-.aira-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.aira-wide { width: 100%; margin-top: 8px; }
-.aira-seg { border: 0; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.aira-seg legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: #a9c8e0; }
-.aira-seg label { position: relative; }
-.aira-seg input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.aira-seg span {
-  display: block; text-align: center; font-size: 13px; padding: 8px 2px; border-radius: 9px;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
-  transition: background .15s, color .15s;
+.aira-menu.is-on .aira-orbit::before { opacity: 1; }
+.aira-orb {
+  --o: 84px;
+  position: absolute; left: 50%; top: 50%; width: var(--o); height: var(--o); margin: 0; padding: 6px;
+  display: grid; place-items: center; align-content: center; gap: 1px;
+  border-radius: 50%; border: 1px solid var(--line); cursor: pointer; pointer-events: auto;
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--ink); hyphens: none; overflow-wrap: normal;
+  background: radial-gradient(circle at 35% 30%, #22346d, var(--panel) 75%);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .04) inset, 0 0 16px -6px rgba(95, 240, 255, .6);
+  transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0));
+  transition: background .15s, border-color .15s, box-shadow .2s;
 }
-.aira-seg input:checked + span { background: var(--cyan); color: #061226; font-weight: 600; border-color: var(--cyan); }
-.aira-sel { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; color: #a9c8e0; }
-.aira-sel select { width: 100%; background-color: #17244d; }
-.aira-sel option { background: #17244d; color: #f2fbff; }
+.aira-orbit.is-in .aira-orb { animation: ai-orb-in .42s var(--spring) var(--d, 0ms) both; }
+@keyframes ai-orb-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.3); } }
+.aira-orb:hover { border-color: var(--cyan); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 20px -2px rgba(95, 240, 255, .7); }
+.aira .aira-orb:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.aira-orb-main { background: radial-gradient(circle at 35% 30%, #b6fbff, var(--cyan) 70%); color: #061226; border-color: var(--cyan); }
+.aira-orb-set { background: radial-gradient(circle at 35% 30%, #3a2c7a, #1c1650 75%); border-color: rgba(182, 156, 255, .6); }
+.aira-gear { width: 16px; height: 16px; border-radius: 50%; border: 3px dotted var(--violet); }
+.aira-orb-back { --o: 56px; font-size: 12px; color: #c9dcef; }
+.aira-orb[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #5a4a12, #2a2208 75%); border-color: var(--gold); color: #ffe7a6; }
+.aira-orb[aria-pressed="true"]::after { content: "✓"; position: absolute; top: -2px; inset-inline-end: -2px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #061226; font-size: 11px; }
+.aira-orb[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.aira-orb-lang { font-size: 16px; }
+.aira-presence {
+  position: absolute; left: 50%; top: 50%; width: 150px; padding: 7px 10px 5px; pointer-events: auto;
+  transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0));
+  display: grid; gap: 2px; border-radius: 14px; font-size: 12px; color: #c9dcef;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .7);
+}
+.aira-orbit.is-in .aira-presence { animation: ai-fade .4s ease-out .12s both; }
+.aira-pl { font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aira-presence input { width: 100%; margin: 4px 0 0; accent-color: var(--cyan); cursor: pointer; }
+.aira-presence input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.aira-pe { display: flex; justify-content: space-between; font-size: 11px; color: #a9c8e0; }
 
-/* ---------- Réduite : petite pastille, un clic la restaure ---------- */
-.aira.is-min { width: 56px; height: 56px; }
-.aira.is-min .aira-btn { background: radial-gradient(circle at 50% 40%, #1a2a5a, #0b1430); box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, .35); }
-.aira.is-min .ai-svg { transform: scale(1.25) translateY(10%); }
-.aira.is-min .ai-wings, .aira.is-min .ai-body, .aira.is-min .ai-trail, .aira.is-min .ai-glow, .aira.is-min .ai-halo { opacity: 0; }
+/* ---------- Le corps traduit les réglages ---------- */
+/* Présence : l'éclat des ailes suit le niveau (discrète → bavarde). */
+.ai-wings { transition: opacity .4s, filter .4s; }
+.aira[data-level="0"] .ai-wings { opacity: .5; filter: saturate(.6); }
+.aira[data-level="2"] .ai-wings { filter: drop-shadow(0 0 3px #8ff6ff) drop-shadow(0 0 7px rgba(169, 139, 255, .8)) brightness(1.15); }
+.aira[data-level="2"] .ai-glow { opacity: .45; }
+/* Silence : ailes repliées, doigt sur la bouche. */
+.ai-shh { opacity: 0; transition: opacity .25s; }
+.aira[data-muted="1"] .ai-shh { opacity: 1; }
+.aira[data-muted="1"] .ai-m { opacity: 0 !important; }
+.aira[data-muted="1"] .ai-armr { transform: rotate(-124deg) !important; animation: none !important; }
+.aira[data-muted="1"] .ai-wl { transform: rotate(22deg) scale(.78) !important; animation: none !important; }
+.aira[data-muted="1"] .ai-wr { transform: rotate(-22deg) scale(.78) !important; animation: none !important; }
+.aira[data-muted="1"] .ai-wings { opacity: .7; }
+
+/* ---------- Trait de lumière vers l'élément désigné ---------- */
+.aira-trail { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.aira-trail.is-on { opacity: 1; }
+.aira-trail.is-fade { opacity: 0; transition: opacity 1.2s; }
+.aira-tp { fill: none; stroke: url(#aira-tg); stroke-width: 6; stroke-linecap: round; opacity: .22; }
+.aira-tf { fill: none; stroke: url(#aira-tg); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2 9; animation: ai-flow 1s linear infinite; }
+.aira-te { fill: #5ff0ff; filter: drop-shadow(0 0 5px #5ff0ff); }
+.aira-trail[data-mode="warn"] .aira-te { fill: #ffb05c; filter: drop-shadow(0 0 5px #ffb05c); }
+@keyframes ai-flow { to { stroke-dashoffset: -22; } }
+
+/* ---------- Réduite : une petite bulle de cristal lumineuse, un clic la rappelle ---------- */
+.aira.is-min { width: 48px; height: 48px; }
+.aira.is-min .ai-wings, .aira.is-min .ai-trail, .aira.is-min .ai-glow, .aira.is-min .ai-head, .aira.is-min .ai-spark, .aira.is-min .ai-dots, .aira.is-min .ai-zz,
+.aira.is-min .ai-body > :not(.ai-core):not(.ai-core-glow) { opacity: 0 !important; }
+.aira.is-min .ai-float { transform: none !important; animation: none !important; }
+.aira.is-min .ai-body { transform-origin: 60px 80px; transform: translateY(-20px) scale(3.4); }
+.aira.is-min .ai-core-glow { opacity: .8; animation: ai-crystal 2.8s ease-in-out infinite; }
+.aira.is-min .ai-svg { filter: drop-shadow(0 0 8px var(--core)) drop-shadow(0 0 2px #fff); }
+.ai-body { transition: transform .45s var(--spring); }
+@keyframes ai-crystal { 50% { opacity: .35; } }
 
 /* ---------- Halo de désignation (n'occulte jamais : seul le contour est dessiné) ---------- */
 .aira-ring {
@@ -295,11 +329,15 @@
 
 @media (max-width: 520px) {
   .aira { --aira-size: 84px; }
+  .aira-orb { --o: 66px; font-size: 11px; }
+  .aira-orb-back { --o: 48px; }
+  .aira-presence { width: 128px; font-size: 11px; }
 }
 
 /* ---------- Mouvement réduit : aucune animation, états lisibles en statique ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .aira *, .aira-ring { animation: none !important; transition: none !important; }
+  .aira, .aira *, .aira-ring { animation: none !important; transition: none !important; }
+  .aira-tf { stroke-dasharray: none; }
   .aira[data-state="happy"] .ai-spark { opacity: 1; }
   .aira[data-state="thinking"] .ai-dots circle { opacity: 1; }
   .aira[data-state="resting"] .ai-zz text:nth-child(3) { opacity: 1; transform: translate(6px, -10px); }
@@ -307,6 +345,7 @@
 }
 
 @media (forced-colors: active) {
-  .aira-bubble, .aira-menu { border: 2px solid CanvasText; }
+  .aira-bubble, .aira-orb, .aira-presence { border: 2px solid CanvasText; }
+  .aira-tf, .aira-tp { stroke: Highlight; }
   .aira-ring { border-color: Highlight; }
 }
