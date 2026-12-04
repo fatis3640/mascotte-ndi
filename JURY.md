@@ -1,16 +1,17 @@
-# Démo jury en 60 secondes
+# Démo jury en 90 secondes : MUSEUM 2046 avec AÏRA
 
 Lien : https://fatis3640.github.io/mascotte-ndi/ (de préférence en navigation privée, pour voir le premier contact).
 
 | Temps | Geste | À dire |
 |---|---|---|
-| 0–8 s | La page s'ouvre directement sur la mission. AÏRA apparaît et se présente. | « Voici AÏRA, fée du temps venue de 2046. Pas de mode d'emploi : on essaie directement la mission. » |
-| 8–20 s | Taper `46` dans l'année, puis « Suivant ». | « Vraie erreur. Elle désigne le champ sans le couvrir, explique le problème… et propose “Mettre 2046”. Elle ne le fait qu'après un clic. » |
-| 20–32 s | Cliquer « Mettre 2046 », « Suivant », écrire un message court, « Suivant ». | « Le message trop court ? Elle explique, mais refuse de l'écrire à ma place. Elle sait ce qui est sûr et ce qui ne l'est pas. » |
-| 32–44 s | Écrire un message plus long, « Suivant », un code faux, sceller, puis « Aller à la plaque », « Examiner » et « Y aller ». | « Un trait de lumière, elle m'emmène au bon objet, retient le code, me ramène au hall. Mon brouillon est intact, et elle propose “Remplir ORBIT-46”. » |
-| 44–52 s | Remplir et sceller. | « Vraie réussite : elle se réjouit et propose la suite. » |
-| 52–60 s | Cliquer sur AÏRA → Réglages → Silence, puis les 5 étoiles en haut. | « Ailes repliées, doigt sur la bouche : silence total. Les étoiles s'allument seulement quand un élément du défi est vérifié en direct. » |
+| 0–10 s | Ouvrir l'accueil. AÏRA apparaît dans le coin et se présente. | « Voici MUSEUM 2046, et AÏRA, fée du temps venue de 2046. Elle se présente une seule fois, et on peut passer. » |
+| 10–25 s | Menu Salles → Exploration spatiale, puis Médecine et santé. | « Chaque salle a son propre message : AÏRA sait où je suis. » |
+| 25–40 s | Chronologie : cliquer 2016, puis 2040. | « Elle annonce les vrais jalons de l'année, et signale clairement le futur imaginé. » |
+| 40–55 s | Ouvrir une pièce, puis « Demander à AÏRA ». | « Une vraie explication : le problème résolu et l'impact. » |
+| 55–75 s | Labo du futur : « Envoyer » à vide, puis un problème trop court, puis remplir correctement. | « Vraie erreur : le champ est désigné sans être couvert, avec le nombre exact de caractères. Puis vraie réussite : elle se réjouit et propose la suite. » |
+| 75–90 s | Cliquer sur AÏRA → Réglages → Silence, puis changer de salle et recharger. | « Ailes repliées, doigt sur la bouche : silence total, conservé après rechargement. » |
 
 Bonus si le temps le permet :
 - Alt+A, puis Entrée et Échap : tout se fait au clavier.
-- Menu langue → العربية : l'interface et AÏRA passent en RTL.
+- Langue → العربية : le musée et AÏRA passent ensemble en RTL.
+- AÏRA → Guide-moi : un trait de lumière désigne un vrai élément de la page.

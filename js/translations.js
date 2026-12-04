@@ -3,7 +3,8 @@
 
 /* ---------- Shell ---------- */
 MUSEUM.i18n.register({
-  'meta.description': ['MUSEUM 2046 — an immersive 3D museum of humanity’s achievements from 2006 to 2046.', 'MUSEUM 2046 — متحف رقمي ثلاثي الأبعاد لإنجازات البشرية من 2006 إلى 2046.', 'MUSEUM 2046 — un musée immersif en 3D des réussites de l’Humanité, de 2006 à 2046.'],
+  'meta.description': ['MUSEUM 2046 — an immersive 3D museum of humanity’s achievements from 2006 to 2046, guided by AÏRA, the time fairy.', 'MUSEUM 2046 — متحف رقمي ثلاثي الأبعاد لإنجازات البشرية من 2006 إلى 2046، ترشدك فيه AÏRA، جنية الزمن.', 'MUSEUM 2046 — un musée immersif en 3D des réussites de l’Humanité, de 2006 à 2046, avec AÏRA, la fée du temps, pour guide.'],
+  'meta.aira': ['with AÏRA, the time fairy', 'مع AÏRA، جنية الزمن', 'avec AÏRA, la fée du temps'],
   'common.skip': ['Skip to main content', 'انتقل إلى المحتوى الرئيسي', 'Aller au contenu principal'],
   'common.close': ['Close', 'إغلاق', 'Fermer'],
   'common.noscript': ['MUSEUM 2046 needs JavaScript to open its galleries.', 'يحتاج متحف 2046 إلى JavaScript لفتح قاعاته.', 'MUSEUM 2046 a besoin de JavaScript pour ouvrir ses salles.'],

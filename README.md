@@ -1,101 +1,93 @@
-# AÏRA, la fée du temps
+# MUSEUM 2046 · avec AÏRA, la fée du temps
 
 Défi CESI Arras « Faire revenir une mascotte d'antan », Nuit de l'Info 2026, équipe Code Lab.
-**Démo en ligne :** https://fatis3640.github.io/mascotte-ndi/
+**En ligne :** https://fatis3640.github.io/mascotte-ndi/
 
 ## L'idée
 
-AÏRA est une petite fée venue de 2046, avec des ailes translucides, un cadran doré et un noyau de cristal qui change de couleur selon son humeur. Elle est entièrement originale, faite en SVG et CSS, sans image ni bibliothèque.
+**MUSEUM 2046** est un musée numérique en 3D des réussites de l'Humanité, de 2006 à 2046, en français, anglais et arabe. Tout ce qui date de 2006 à 2026 est documenté et sourcé. Tout ce qui va de 2027 à 2046 est de la fiction, toujours signalée.
 
-Elle n'explique pas ce qu'elle sait faire : on le découvre en s'en servant. Dès l'ouverture, le visiteur a une vraie mission sous les yeux : sceller une capsule temporelle. Il essaie, AÏRA observe.
+**AÏRA** est la mascotte du musée : une petite fée venue de 2046, avec des ailes translucides, un cadran doré et un noyau de cristal qui change de couleur selon son humeur. Elle est entièrement originale, faite en SVG et CSS, sans image ni bibliothèque. Elle est présente sur chaque page, dans le coin bas, et réagit à ce que fait vraiment le visiteur :
 
-- Elle **comprend la vraie erreur**, désigne le champ concerné sans le couvrir et dit comment corriger.
-- Elle **économise une étape quand c'est sûr**, mais toujours après un clic du visiteur :
-  - « 46 » devient « Mettre 2046 » ;
-  - « orbit 46 » devient « Corriger en ORBIT-46 » ;
-  - si le visiteur a lu le code dans une salle, elle propose « Remplir ORBIT-46 ».
-- Elle **refuse quand ce n'est pas sûr** : elle n'écrit jamais le message à la place du visiteur.
-- Elle **guide** : « Aller à la plaque » ouvre la bonne salle et donne le focus au bon objet. Le brouillon de capsule est conservé pendant ce temps.
-- Elle **se tait sur demande**, totalement, même en mode Clippy.
+- **Première visite** : elle se présente une seule fois, et on peut passer.
+- **Salle ou année** : en entrant dans une des 7 salles, elle dit ce qui la rend unique. Les autres pages ont aussi leur message propre. Au niveau « Bavarde », elle ajoute une anecdote. Dans la chronologie, chaque année choisie est annoncée avec ses vrais jalons, et le futur imaginé est signalé comme tel.
+- **Pièce** : elle présente la pièce ouverte (année, statut, résumé). Le bouton « Demander à AÏRA » explique le problème résolu et l'impact.
+- **Erreur** : au Labo du futur, elle nomme le champ fautif, le désigne sans le couvrir et dit comment corriger, par exemple le nombre exact de caractères manquants.
+- **Réussite** : idée envoyée ou visite guidée terminée. Elle se réjouit et propose l'étape suivante.
+- **Inactivité** : elle propose une seule piste douce par lieu, et jamais pendant une lecture.
 
-Une interface simple, et le corps d'AÏRA dit tout :
-- **Menu en orbite** : un clic sur AÏRA fait apparaître 4 bulles autour d'elle (Guide-moi, Où suis-je ?, Et ensuite ?, Réglages). Réglages ouvre une seconde orbite : curseur Présence (Discrète ↔ Bavarde), Silence, Réduire, Clippy, Langue.
-- **Le corps montre les réglages** :
-  - l'éclat des ailes suit le niveau de présence ;
-  - en silence, les ailes se replient et AÏRA pose un doigt sur sa bouche ;
-  - réduite, elle devient une petite bulle de cristal lumineuse, qu'un clic rappelle.
-- **Trait de lumière** : quand AÏRA guide, un fil lumineux part d'elle et s'arrête au bord de l'élément visé, sans le recouvrir.
-- **Ligne du temps** cliquable en haut de la page, de 2006 à 2046 : une pastille par salle, et la progression se remplit au fil de la visite.
-- **Capsule pas à pas** : un seul champ à la fois. Sur grand écran, AÏRA se range à la hauteur du champ actif.
-- **Parcours jury** : 5 petites étoiles qui s'allument quand un élément du défi est vérifié en direct. Un clic sur les étoiles rejoue chaque scénario.
+Un clic sur AÏRA ouvre son **menu en orbite** : Guide-moi, Où suis-je ? (puis Explique ce lieu), Et ensuite ?, Réglages. Les réglages sont les suivants : Présence (Discrète, Équilibrée, Bavarde), Silence, Réduire, mode Clippy et Langue. Tout est conservé après rechargement.
+
+Le corps d'AÏRA montre ses réglages :
+- l'éclat des ailes suit le niveau de présence ;
+- en silence, ses ailes se replient et elle pose un doigt sur sa bouche ;
+- réduite, elle devient une petite bulle de cristal.
 
 ## Lancer
 
-Servir le dossier (`python -m http.server`) puis ouvrir http://localhost:8000. Il n'y a ni build ni dépendance. Le site est le Museum 2046 (pages `index.html` et `pages/`), avec AÏRA sur chaque page. L'ancienne démo autonome est conservée dans la branche `backup-standalone` (les tests de `tests/` la visent).
-Tests : `pip install playwright`, puis `python tests/run_tests.py` (Chrome ou Edge doit être installé). Résultats dans [TESTS.md](TESTS.md). Scénario de présentation dans [JURY.md](JURY.md).
+Il n'y a ni build ni dépendance : c'est un site statique.
 
-## Intégration en 2 lignes
+```bash
+python -m http.server 8000
+```
+
+Ouvrir ensuite http://localhost:8000. GitHub Pages sert le même dossier depuis la branche `main`.
+
+Tests : `pip install playwright` puis `python tests/run_tests.py` (Chrome ou Edge doit être installé). Il y a 117 tests de bout en bout sur les 13 pages. Les résultats sont dans [TESTS.md](TESTS.md) et le scénario de présentation dans [JURY.md](JURY.md).
+
+## Structure
+
+```
+index.html, pages/     les pages du musée
+css/, js/, assets/     le musée (thèmes, i18n, données, 3D, polices, bibliothèques locales)
+aira/aira.css, aira.js AÏRA : moteur générique (Prefs → Core → Context → UI)
+aira/museum.js         le pont : les vrais événements du musée → Aira.notify()
+tests/                 tests Playwright
+```
+
+Le musée émet ses événements (`museum:year`, `museum:lab`, `museum:tourDone`, `museum:lang`). [aira/museum.js](aira/museum.js) les traduit pour AÏRA. Il lui passe aussi les lieux (les pages, les 7 salles avec leurs pièces, les années) et les missions. La langue est partagée dans les deux sens. L'ancienne démo autonome d'AÏRA est conservée dans la branche `backup-standalone`.
+
+## Intégration en 2 lignes (dans n'importe quel site)
 
 ```html
 <link rel="stylesheet" href="aira/aira.css">
 <script src="aira/aira.js"></script>
 ```
 
-AÏRA se monte seule. La page lui signale ensuite ce qui se passe :
-
 ```js
-Aira.notify('page_changed',   { page: 'hall' });
-Aira.notify('room_entered',   { room: 'mars' });
-Aira.notify('task_completed', { task: 'capsule' });
-Aira.notify('action_failed',  { field: '#cap-code', reason: 'pattern', label: 'Code', example: 'ABCDE-12',
-                                fix: { label: 'Corriger en ORBIT-46', run: () => { /* appliquée après un clic */ } } });
+Aira.notify('page_changed',   { page: 'timeline' });
+Aira.notify('room_entered',   { room: 'hall:space' });
+Aira.notify('task_completed', { task: 'idea' });
+Aira.notify('action_failed',  { field: '#f-name', reason: 'required', label: 'Nom' });
 Aira.notify('user_idle');  Aira.notify('help_requested');
 ```
-
-Le moteur (Prefs → Core → Context → UI) ne connaît aucun contenu. Les lieux, les objets et les missions lui sont passés par `Aira.init({ places, order, tasks })`. Dans le Museum 2046, ce câblage est fait par [aira/museum.js](aira/museum.js) : premier contact, salle ou année choisie (message propre au lieu), réussite (idée envoyée au Labo du futur, visite guidée terminée), erreur de formulaire, inactivité. Le bouton « Demander à AÏRA » d'une pièce lance « Explique ce lieu ».
 
 ## API
 
 | Appel | Effet |
 |---|---|
-| `Aira.init(cfg)`, `Aira.configure(cfg)` | Lieux, objets, missions |
-| `Aira.notify(event, data)` | Événements ci-dessus, plus `exhibit_viewed` (option `note` : objet clé retenu par AÏRA), `visit_ended`, `first_visit` |
-| `Aira.help('guide'\|'explain'\|'where'\|'next'\|'assist')` | Les aides (« Explique ce lieu » est proposé dans la réponse à « Où suis-je ? ») |
-| `Aira.align(sel)` | Range AÏRA à la hauteur d'un élément, seulement si la place à côté est libre (`null` pour revenir dans le coin) |
-| `Aira.mute()`, `Aira.minimize()`, `Aira.setLevel(0-2)`, `Aira.clippy()`, `Aira.setPersona()`, `Aira.setLang()` | Réglages, persistants (localStorage) |
-| `Aira.prefs`, `Aira.state`, `Aira.journey` | Lecture des réglages, de l'état et de la mémoire de session |
-| Événements DOM `aira:said`, `aira:state`, `aira:prefs`, `aira:lang`, `aira:fixed` | Pour observer AÏRA de l'extérieur (le Parcours jury s'en sert) |
+| `Aira.init(cfg)`, `Aira.configure(cfg)` | Lieux (`title`, `intro`, `fact`, `explain`, `link`, `exhibits`), ordre de visite, missions |
+| `Aira.notify(event, data)` | Les événements ci-dessus, plus `exhibit_viewed`, `visit_ended` et `first_visit` |
+| `Aira.help('guide'\|'explain'\|'where'\|'next'\|'assist')` | Les aides du menu |
+| `Aira.mute()`, `Aira.minimize()`, `Aira.setLevel(0-2)`, `Aira.clippy()`, `Aira.setPersona()`, `Aira.setLang()` | Réglages persistants (localStorage) |
+| `Aira.prefs`, `Aira.state`, `Aira.journey`, `Aira.lang` | Lecture des réglages, de l'état, de la mémoire de visite et de la langue |
+| Événements DOM `aira:said`, `aira:state`, `aira:prefs`, `aira:lang`, `aira:fixed` | Observer AÏRA de l'extérieur |
 
 ## Les 5 éléments et comment les tester
 
 | Élément | Ce qui est fait | Comment le tester |
 |---|---|---|
-| 1. Originalité | 8 états (calme, accueil, joie, réflexion, guide, inquiétude, repos, au revoir), tous déclenchés par de vrais événements, avec un bras qui pointe vers la cible | Parcours jury → 1, ou utiliser la mission : réflexion, puis inquiétude, puis joie |
-| 2. Contexte | Premier contact une seule fois, message propre à chaque lieu, inactivité sans répétition et jamais pendant une lecture, félicitations + étape suivante, erreur expliquée + champ désigné + correction sûre | Cliquer « Sceller la capsule » à vide, puis taper 46 dans l'année |
-| 3. Aide | Guide-moi, Où suis-je ? (puis Explique ce lieu), Et ensuite ? : chacune agit (halo + trait de lumière vers un élément réel, navigation, focus) | Cliquer sur AÏRA → bulle Guide-moi |
-| 4. Contrôle | Réduire et restaurer, Silence total (rien d'automatique, Clippy compris), 3 niveaux qui changent vraiment le comportement, personnalités, tout conservé après rechargement | AÏRA → Réglages → Silence (doigt sur la bouche), puis changer de salle et recharger la page |
-| 5. Accessibilité | Clavier complet (Alt+A, Entrée, Tab, Échap), focus visible, noms explicites, `aria-live`, contraste AA, RTL arabe, mouvement réduit | Alt+A, Entrée, flèches, Échap ; menu langue → العربية |
-
-## Accessibilité
-
-- Navigation au clavier :
-  - Alt+A amène le focus sur AÏRA ;
-  - Entrée ouvre son menu en orbite ;
-  - les flèches tournent d'une bulle à l'autre ;
-  - Échap revient des Réglages à la première orbite, puis ferme et rend le focus à AÏRA.
-- Les messages sont annoncés par une région `aria-live="polite"`. Rien ne dépend du son.
-- Contraste AA mesuré sur les couleurs réelles : la paire la plus faible est à 9,1:1. Le texte de bulle fait 15 px minimum.
-- En arabe, la page et AÏRA passent en RTL et AÏRA se place à gauche.
-- Avec `prefers-reduced-motion`, il n'y a plus aucune animation et les états restent lisibles en statique.
-- En mouvement réduit, l'orbite, le cristal et le trait de lumière sont statiques.
-- Ce qu'AÏRA désigne, ou le champ en cours de saisie, n'est jamais laissé sous sa bulle ni sous un en-tête collant : la page défile pour le dégager. À partir de 1100 px, une colonne lui est réservée.
+| 1. Originalité | Fée du temps originale en SVG. 8 états (calme, accueil, joie, réflexion, guide, inquiétude, repos, au revoir), tous déclenchés par de vrais événements | Labo du futur : envoyer vide (inquiétude), puis remplir (joie) |
+| 2. Contexte | Premier contact unique. Message propre à chaque salle, année et pièce. Erreur expliquée sur le bon champ. Réussite suivie de l'étape suivante. Inactivité sans répétition | Salles → Espace, puis Santé ; Chronologie → 2016, puis 2040 |
+| 3. Aide | Guide-moi, Où suis-je ?, Et ensuite ? : chaque aide agit (halo et trait de lumière vers un vrai élément, navigation). « Demander à AÏRA » sur chaque pièce | Cliquer sur AÏRA → Guide-moi |
+| 4. Contrôle | Silence total (Clippy compris), Réduire, 3 niveaux qui changent vraiment le comportement, mode Clippy, personnalités, tout conservé après rechargement | AÏRA → Réglages → Silence, puis changer de salle et recharger |
+| 5. Accessibilité | Clavier complet (Alt+A, Entrée, flèches, Échap), `aria-live`, RTL arabe partagé avec le musée, mouvement réduit, contenu caché inerte (ni focus ni lecture), AÏRA ne couvre aucune commande du musée | Alt+A, Entrée, Échap ; langue → العربية |
 
 ## Limites connues
 
 - Pas de test manuel avec un lecteur d'écran (NVDA ou VoiceOver). L'accessibilité est vérifiée par des tests automatiques.
-- Les tests automatiques tournent sous Chromium (Chrome et Edge) uniquement. Firefox et Safari ne sont pas testés.
-- En dessous de 1100 px, la bulle peut recouvrir un moment du contenu qui n'est pas désigné. Elle se ferme seule, ou avec × et Échap.
-- La personnalité ne se règle plus depuis l'orbite d'AÏRA : elle reste dans le panneau Réglages de la page et via `Aira.setPersona()`.
+- Les tests automatiques tournent sous Chromium (Chrome et Edge) uniquement.
+- Sur petit écran, la bulle d'AÏRA peut recouvrir un moment du contenu. Elle se ferme seule, ou avec × et Échap. L'avatar, lui, ne couvre jamais une commande.
 - La mémoire de visite dure le temps de la session (sessionStorage). Elle ne contient aucune donnée personnelle.
 
-Licence MIT. Police Readex Pro (OFL).
+Licence MIT (AÏRA). Polices : Readex Pro, Sora, Manrope, IBM Plex Sans Arabic et Alexandria (OFL). Bibliothèques : three.js, GSAP et Lenis (voir `assets/vendor`).

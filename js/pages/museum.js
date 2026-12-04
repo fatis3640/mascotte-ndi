@@ -67,7 +67,7 @@
     const index = d.halls.indexOf(hall);
     const prev = d.halls[(index + d.halls.length - 1) % d.halls.length];
     const next = d.halls[(index + 1) % d.halls.length];
-    document.title = text.name + ' — MUSEUM 2046';
+    document.title = text.name + ' — MUSEUM 2046 · ' + M.t('meta.aira');
     const regional = hall.regional ? `
       <section class="section section--tight"><div class="wrap">
         <div class="section-head" data-reveal="up"><p class="eyebrow">${M.esc(M.t('africa.eyebrow'))}</p><h2>${M.esc(M.t('africa.title'))}</h2><p>${M.esc(M.t('africa.text'))}</p></div>
@@ -263,7 +263,7 @@
     const next = all[i + 1];
     const related = d.byHall(e.hall).filter((x) => x !== e).sort((a, b) => Math.abs(a.year - e.year) - Math.abs(b.year - e.year)).slice(0, 3);
     const imagined = e.status === 'imagined';
-    document.title = text.name + ' — MUSEUM 2046';
+    document.title = text.name + ' — MUSEUM 2046 · ' + M.t('meta.aira');
 
     const pager = (x, key, cls, arrow) => (x ? `<a class="card card--hover tilt pager__link ${cls}" href="${M.pageUrl('exhibit', { id: x.id })}" rel="${cls ? 'next' : 'prev'}">${cls ? '' : M.icon(arrow, 'icon-dir')}<span><small>${M.esc(M.t(key))} · ${x.year}</small><strong>${M.esc(M.L(x).name)}</strong></span>${cls ? M.icon(arrow, 'icon-dir') : ''}</a>` : '<span></span>');
 

@@ -35,7 +35,7 @@
 
   function frame() {
     const text = M.L(tour);
-    document.title = text.name + ' — MUSEUM 2046';
+    document.title = text.name + ' — MUSEUM 2046 · ' + M.t('meta.aira');
     M.anim.swap(content(), `
       <section class="tour" style="--accent:${tour.color}" aria-labelledby="tour-name">
         <canvas class="ambient" data-ambient="rings" data-color="${tour.color}" aria-hidden="true"></canvas>

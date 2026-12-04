@@ -82,6 +82,9 @@
       el.style.opacity = opacity.toFixed(3);
       el.style.visibility = Math.abs(d) < 1.2 ? 'visible' : 'hidden';
       el.style.pointerEvents = opacity > 0.6 ? 'auto' : 'none';
+      /* an era that is fading or gone is neither focusable nor announced; the dots still reach it */
+      const gone = opacity <= 0.6;
+      if (el.inert !== gone) el.inert = gone;
       el.firstElementChild.style.transform = `translate3d(0, ${(-d * 110).toFixed(1)}px, 0) scale(${(1 - Math.min(Math.abs(d), 1) * 0.08).toFixed(3)})`;
     });
     const low = Math.min(Math.floor(pos), YEARS.length - 2);
@@ -115,7 +118,7 @@
     activeStage = -1;
     if (journey) journey.relayout();
     if (still) {
-      scenes.forEach((s) => { s.removeAttribute('style'); s.firstElementChild.removeAttribute('style'); });
+      scenes.forEach((s) => { s.removeAttribute('style'); s.inert = false; s.firstElementChild.removeAttribute('style'); });
       aim(0);
       return;
     }
@@ -204,7 +207,7 @@
         const btn = e.target.closest('[data-goto]');
         if (btn) goTo(Number(btn.dataset.goto));
       });
-      /* keyboard users: focusing content of another era travels there */
+      /* keyboard users: the dots travel between eras (hidden eras are inert) */
       root.addEventListener('focusin', (e) => {
         const el = e.target.closest('.journey__scene');
         if (!el || isStatic() || !e.target.matches(':focus-visible')) return;

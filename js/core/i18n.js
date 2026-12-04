@@ -50,7 +50,7 @@ window.MUSEUM = window.MUSEUM || {};
       });
       if (scope === document) {
         const titleKey = document.body.dataset.title;
-        if (titleKey) document.title = i18n.t(titleKey) + ' — MUSEUM 2046';
+        if (titleKey) document.title = i18n.t(titleKey) + ' — MUSEUM 2046 · ' + i18n.t('meta.aira');
         const meta = document.querySelector('meta[name="description"]');
         if (meta) meta.content = i18n.t('meta.description');
       }
